@@ -1,0 +1,7 @@
+# reproducible intermediates: frames and masters are rebuilt, never committed
+.hyperframes/
+renders/*.png
+renders/*.m4a
+renders/mix*.wav
+renders/video-only.mp4
+__pycache__/

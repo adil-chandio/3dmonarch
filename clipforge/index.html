@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en" data-composition-variables='[
+  {"id":"color-ground","type":"color","label":"Ground","default":"#F5F6F7"},
+  {"id":"color-ink","type":"color","label":"Ink","default":"#111317"},
+  {"id":"color-accent","type":"color","label":"Accent","default":"#FF4A1C"},
+  {"id":"font-display","type":"string","label":"Display font","default":"Archivo"}
+]'>
+  <head>
+    <meta charset="utf-8" />
+    <title>Clipforge — one word</title>
+    <script src="assets/js/gsap.min.js"></script>
+    <style>
+      @font-face { font-family: Archivo; src: url(assets/fonts/archivo-latin-500-normal.woff2) format("woff2"); font-weight: 500; }
+      @font-face { font-family: Archivo; src: url(assets/fonts/archivo-latin-700-normal.woff2) format("woff2"); font-weight: 700; }
+      @font-face { font-family: Archivo; src: url(assets/fonts/archivo-latin-900-normal.woff2) format("woff2"); font-weight: 900; }
+      @font-face { font-family: "JetBrains Mono"; src: url(assets/fonts/jetbrains-mono-latin-500-normal.woff2) format("woff2"); font-weight: 500; }
+      @font-face { font-family: "JetBrains Mono"; src: url(assets/fonts/jetbrains-mono-latin-600-normal.woff2) format("woff2"); font-weight: 600; }
+
+      :root {
+        --color-ground: #f5f6f7;
+        --color-ink: #111317;
+        --color-accent: #ff4a1c;
+        --color-muted: #6c7179;
+        --color-hair: #e0e1dd;
+        --color-surf: #0e0f12;
+        --font-display: Archivo;
+        --font-mono: "JetBrains Mono";
+      }
+      html, body {
+        margin: 0; width: 1920px; height: 1080px; overflow: hidden;
+        background: var(--color-ground);
+        font-family: var(--font-display), sans-serif;
+      }
+      #main-composition { position: relative; width: 1920px; height: 1080px; overflow: hidden; }
+      .layer { position: absolute; inset: 0; }
+    </style>
+  </head>
+  <body>
+    <div id="main-composition" data-composition-id="main" data-width="1920" data-height="1080"
+         data-start="0" data-duration="14">
+      <!-- the cut, full frame at 0.00-2.00, then inside the viewer 2.54-9.86 -->
+      <div class="layer" id="cut-layer" data-composition-id="cut"
+           data-composition-src="compositions/cut.html" data-start="0" data-duration="14"
+           data-track-index="1"></div>
+
+      <!-- the editor: arrives at 2.00, leaves under the flood at 9.44 -->
+      <div class="layer" id="editor-layer" data-composition-id="editor"
+           data-composition-src="compositions/editor.html" data-start="2.0" data-duration="7.44"
+           data-track-index="2"></div>
+
+      <!-- the flood, the claim, the mark -->
+      <div class="layer" id="outro-layer" data-composition-id="outro"
+           data-composition-src="compositions/outro.html" data-start="9.44" data-duration="4.56"
+           data-track-index="3"></div>
+
+      <!-- the pointer: one element, one path, every click with a cause -->
+      <div class="layer" id="pointer-layer" data-composition-id="pointer"
+           data-composition-src="compositions/pointer.html" data-start="2.0" data-duration="7.4"
+           data-track-index="4"></div>
+
+      <audio id="music" src="assets/audio/music.wav" data-start="0" data-duration="14"></audio>
+      <audio id="fx" src="assets/audio/fx.wav" data-start="0" data-duration="14"></audio>
+    </div>
+  </body>
+</html>

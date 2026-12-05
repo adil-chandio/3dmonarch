@@ -1,0 +1,182 @@
+<template id="editor-template">
+  <div data-composition-id="editor" data-width="1920" data-height="1080" data-duration="7.44">
+    <div id="ed-root">
+      <div class="win" id="win"></div>
+      <div class="rail" id="rail">
+        <div class="tool live"></div><div class="tool"></div><div class="tool"></div>
+        <div class="tool"></div><div class="tool"></div>
+      </div>
+      <div class="insp" id="insp">
+        <div class="insp-h" id="insp-h">INSPECTOR</div>
+        <div class="row" id="r0"><span>START</span><b>4.00 s</b></div>
+        <div class="row" id="r1"><span>END</span><b>9.86 s</b></div>
+        <div class="row" id="r2"><span>DURATION</span><b>5.86 s</b></div>
+        <div class="row" id="r3"><span>TRACK</span><b>TYPE 01</b></div>
+        <div class="row" id="r4"><span>EASE</span><b>power4.out</b></div>
+        <div class="row" id="r5"><span>TEXT</span><b id="v5">THE CUT</b></div>
+        <div class="prompt" id="prompt">
+          <div class="ph">EDIT BY PROMPT</div>
+          <div class="pv" id="pv"><i>just that word</i></div>
+          <div class="ret" id="ret">&#8629;</div>
+        </div>
+        <div class="answer" id="answer"><i></i><span>CUT &rarr; FILM</span><em>1 clip &middot; 0.3 s</em></div>
+      </div>
+      <div class="dock" id="dock">
+        <div class="ruler" id="ruler"></div>
+        <div class="track" id="t0">TYPE</div>
+        <div class="track" id="t1">B-ROLL</div>
+        <div class="track" id="t2">MUSIC</div>
+        <div class="clip c0" id="c0"><span>MAKE</span></div>
+        <div class="clip c0" id="c1"><span id="c1-l">THE CUT</span></div>
+        <div class="clip c0" id="c2"><span>THAT SELLS</span></div>
+        <div class="clip foot" id="c3"></div>
+        <div class="clip foot" id="c4"></div>
+        <div class="clip foot" id="c5"></div>
+        <div class="clip audio" id="c6"></div>
+        <div class="playhead" id="ph"></div>
+      </div>
+      <div class="exp" id="exp"><span id="exp-l">EXPORT</span><div class="fill" id="exp-f"></div></div>
+    </div>
+
+    <style>
+      #ed-root { position: absolute; inset: 0; font-family: Archivo, sans-serif; }
+      #ed-root .win {
+        position: absolute; left: 44px; top: 36px; width: 1832px; height: 1008px;
+        background: #fff; border: 1px solid var(--color-hair); border-radius: 20px;
+        box-shadow: 0 12px 24px rgba(0, 0, 0, .1);
+      }
+      #ed-root .rail {
+        position: absolute; left: 60px; top: 100px; width: 44px;
+        display: flex; flex-direction: column; gap: 20px;
+      }
+      #ed-root .tool { height: 22px; border-radius: 4px; background: #9a9ea6; opacity: .8; }
+      #ed-root .tool.live { background: #ffd9cd; border: 1px solid var(--color-accent); }
+      #ed-root .insp {
+        position: absolute; left: 1282px; top: 122px; width: 550px; height: 668px;
+        background: #fff; border: 1px solid var(--color-hair); border-radius: 14px;
+      }
+      #ed-root .insp-h {
+        position: absolute; left: 20px; top: 26px;
+        font: 600 12px var(--font-mono); letter-spacing: 2px; color: #888c92;
+      }
+      #ed-root .row {
+        position: absolute; left: 20px; right: 20px; height: 24px;
+        font: 600 11px var(--font-mono); letter-spacing: 1.6px; color: #aaaeb4;
+      }
+      #ed-root .row b { float: right; font-size: 14px; letter-spacing: .3px; color: var(--color-ink); }
+      #ed-root .row.on b.hot { color: var(--color-accent); }
+      #ed-root .prompt {
+        position: absolute; left: 16px; right: 16px; top: 268px; height: 88px;
+        background: #fbfbf9; border: 1px solid var(--color-hair); border-radius: 9px;
+      }
+      #ed-root .ph {
+        position: absolute; left: 14px; top: 14px;
+        font: 600 10px var(--font-mono); letter-spacing: 2px; color: var(--color-accent);
+      }
+      #ed-root .pv {
+        position: absolute; left: 14px; top: 40px;
+        font: 500 20px Archivo; letter-spacing: -.4px; color: var(--color-ink);
+      }
+      #ed-root .pv i { font-style: normal; display: block; clip-path: inset(0 100% 0 0); }
+      #ed-root .ret {
+        position: absolute; right: 12px; bottom: 14px; width: 32px; height: 28px;
+        border: 1px solid var(--color-hair); border-radius: 6px; background: #fff;
+        font: 600 15px var(--font-mono); color: var(--color-ink);
+        text-align: center; line-height: 26px;
+      }
+      #ed-root .ret.on { background: var(--color-accent); border-color: var(--color-accent); color: #fff; }
+      #ed-root .answer {
+        position: absolute; left: 16px; right: 16px; top: 372px; height: 62px;
+        background: #fff6f2; border: 1px solid #fcd8cb; border-radius: 9px; opacity: 0;
+      }
+      #ed-root .answer span {
+        position: absolute; left: 40px; top: 14px;
+        font: 600 12px var(--font-mono); letter-spacing: .4px; color: #c44822;
+      }
+      #ed-root .answer em {
+        position: absolute; left: 40px; top: 32px; font: 500 10px var(--font-mono);
+        font-style: normal; color: #b28472;
+      }
+      #ed-root .dock {
+        position: absolute; left: 96px; top: 812px; width: 1736px; height: 200px;
+        background: #fff; border: 1px solid var(--color-hair); border-radius: 16px;
+        box-shadow: 0 12px 24px rgba(0, 0, 0, .08);
+      }
+      #ed-root .ruler {
+        position: absolute; left: 300px; right: 120px; top: 40px; height: 1px; background: var(--color-hair);
+        background-image: repeating-linear-gradient(to right, #e0e1dd 0 1px, transparent 1px 61.5px);
+      }
+      #ed-root .track {
+        position: absolute; left: 16px; font: 600 11px var(--font-mono); letter-spacing: 1.8px; color: #989ca2;
+      }
+      #ed-root #t0 { top: 62px; } #ed-root #t1 { top: 104px; } #ed-root #t2 { top: 146px; }
+      #ed-root .clip {
+        position: absolute; height: 32px; border: 1px solid #d5d5d0; border-radius: 5px;
+        background: #eeeeea; overflow: hidden;
+      }
+      #ed-root .clip span {
+        position: absolute; left: 9px; bottom: 6px; font: 600 11px var(--font-mono);
+        letter-spacing: .5px; color: #303338;
+      }
+      #ed-root .clip.foot { background: #e9eae6; border-color: #dcddd8; }
+      #ed-root .clip.audio { background: #f8dcd1; border-color: #f3c6b5; }
+      #ed-root .clip.sel { border: 2px solid var(--color-accent); }
+      #ed-root .playhead {
+        position: absolute; top: 22px; width: 2px; height: 160px; background: var(--color-accent);
+        left: 0; opacity: 0;
+      }
+      #ed-root .exp {
+        position: absolute; right: 32px; top: 20px; width: 232px; height: 32px;
+        border: 1px solid var(--color-hair); border-radius: 7px; background: #fff; overflow: hidden;
+      }
+      #ed-root .exp span {
+        position: absolute; inset: 0; text-align: center; line-height: 30px;
+        font: 600 13px var(--font-mono); letter-spacing: 1.4px; color: var(--color-ink);
+      }
+      #ed-root .fill { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: var(--color-accent); }
+    </style>
+
+    <script>
+      (() => {
+        const tl = gsap.timeline({ paused: true });
+        const R = '#ed-root ';
+        const X = s => 300 + (s / 14) * 1500;   // the cut is 14 s across the ruler
+        // the window arrives from below, already open
+        gsap.set(R + '#ed-root', { y: 0 });
+        tl.from(R + '.win', { y: 86, duration: .42, ease: 'power3.out' }, 0);
+        tl.from([R + '.rail', R + '.insp', R + '.dock', R + '.exp'],
+          { opacity: 0, duration: .22, stagger: .02, ease: 'power2.out' }, .10);
+        // clips land on the 8th grid: one per beat, 0.25 s apart, from 0.96
+        const clips = [
+          { el: '#c0', a: 0.0, b: 2.0 }, { el: '#c1', a: 2.0, b: 9.86 },
+          { el: '#c2', a: 9.86, b: 14 }, { el: '#c3', a: 0.2, b: 2.2 },
+          { el: '#c4', a: 5.0, b: 10.4 }, { el: '#c5', a: 10.0, b: 13.6 },
+          { el: '#c6', a: 0.0, b: 14 }
+        ];
+        clips.forEach((c, i) => {
+          const y = [62, 62, 62, 104, 104, 104, 146][i];
+          gsap.set(R + c.el, { left: X(c.a), width: X(c.b) - X(c.a), top: y, scale: .86, opacity: 0 });
+          tl.to(R + c.el, { scale: 1, opacity: 1, duration: .22, ease: 'back.out(1.5)' }, 0.96 + i * 0.25);
+        });
+        // PLAY -> the playhead runs on the same clock as the cut
+        tl.to(R + '#ph', { opacity: 1, duration: .06 }, 3.06);
+        tl.fromTo(R + '#ph', { left: X(5.0) }, { left: X(12), duration: 7.0, ease: 'none' }, 3.06);
+        // the drag-selection on the word (manifest on the cut itself)
+        tl.to(R + '#c1', { borderColor: '#ff4a1c', borderWidth: 2, duration: .1 }, 4.92);
+        // the prompt types, then submits
+        tl.to(R + '#pv i', { clipPath: 'inset(0 0% 0 0)', duration: .30, ease: 'steps(14)' }, 5.02);
+        tl.to(R + '#ret', { backgroundColor: '#ff4a1c', borderColor: '#ff4a1c', color: '#fff', duration: .08 }, 5.28);
+        // the agent answers: the cut changes, the clip relabels, the inspector writes
+        tl.set(R + '#insp-h', { textContent: 'CLIP · THE FILM' }, 5.46);
+        tl.set(R + '#v5', { textContent: 'THE FILM', color: '#c44a22' }, 5.46);
+        tl.to(R + '#answer', { opacity: 1, duration: .18, ease: 'power3.out' }, 5.46);
+        tl.set(R + '#c1-l', { textContent: 'THE FILM' }, 5.46);
+        // EXPORT fills, and the flood takes the frame
+        tl.to(R + '#exp-f', { width: 232, duration: 1.36, ease: 'power3.inOut' }, 6.62);
+        tl.set(R + '#exp-l', { textContent: 'RENDERING' }, 6.64);
+        tl.to(R + '.win', { opacity: 0, duration: .18, ease: 'power2.in' }, 7.26);
+        window.__timelines['editor'] = tl;
+      })();
+    </script>
+  </div>
+</template>
