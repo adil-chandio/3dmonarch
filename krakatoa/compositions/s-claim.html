@@ -1,0 +1,35 @@
+<template>
+  <style>
+    /* CLAIM — 8.20–8.95 s — scene root, sized by the canvas, styled by id (contract §12) */
+    #root {
+      position: absolute;
+      inset: 0;
+      width: 1920px;
+      height: 1080px;
+      overflow: hidden;
+    }
+    .stage { position: absolute; inset: 0; }
+    .l1 { position:absolute; left:0; top:352px; width:1920px; text-align:center; font-family:Anton; font-size:146px; letter-spacing:-6px; color:#0b0b0c; }
+    .l2 { position:absolute; left:0; top:500px; width:1920px; text-align:center; font-family:Anton; font-size:146px; letter-spacing:-6px; color:#0b0b0c; }
+    .bar{ position:absolute; left:490px; top:700px; width:940px; height:9px; background:#ff3b1f; transform-origin:center; }
+    .ft { position:absolute; left:0; top:774px; width:1920px; text-align:center; font-family:'JetBrains Mono'; font-size:19px; letter-spacing:5px; color:#928b7f; }
+  </style>
+
+  <div id="root" data-composition-id="s-claim" data-width="1920" data-height="1080">
+    <div class="stage plate"></div>
+    <div class="stage grain"></div>
+
+    <div class="l1">THE LOUDEST SOUND</div>
+    <div class="l2">IN RECORDED HISTORY</div>
+    <div class="bar"></div>
+    <div class="ft">THE LARGEST ERUPTION IN MODERN HISTORY</div>
+  </div>
+
+  <script>
+    var tl = gsap.timeline({ paused: true });
+    tl.from([".l1", ".l2"], { autoAlpha: 0, scale: 1.10, filter: "blur(22px)", duration: 0.20, ease: "power4.out" }, 0.00);
+    tl.from(".bar", { scaleX: 0, duration: 0.20, ease: "power4.out" }, 0.10);
+    tl.from(".ft",  { autoAlpha: 0, duration: 0.18 }, 0.16);
+    window.__timelines["s-claim"] = tl;
+  </script>
+</template>

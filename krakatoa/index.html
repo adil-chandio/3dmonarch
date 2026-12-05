@@ -1,0 +1,158 @@
+<!doctype html>
+<html
+  lang="en"
+  data-composition-variables='[
+    {"id":"year","type":"string","label":"Year","default":"1883"},
+    {"id":"place","type":"string","label":"Place","default":"KRAKATOA"},
+    {"id":"distance","type":"number","label":"Audible distance (km)","default":4800,"min":0,"max":20000,"step":100},
+    {"id":"decibels","type":"number","label":"Measured loudness (dB)","default":180,"min":0,"max":320,"step":1},
+    {"id":"megatons","type":"number","label":"Yield (Mt TNT)","default":200,"min":0,"max":1000,"step":10},
+    {"id":"deaths","type":"number","label":"Death toll","default":36417,"min":0,"max":200000,"step":1},
+    {"id":"accent","type":"color","label":"Accent","default":"#FF3B1F"}
+  ]'
+>
+  <head>
+    <meta charset="utf-8" />
+    <title>Krakatoa — The Loudest Sound</title>
+    <link rel="stylesheet" href="assets/css/type.css" />
+    <link rel="stylesheet" href="assets/css/stage.css" />
+    <script src="assets/js/gsap.min.js"></script>
+  </head>
+  <body>
+    <!--
+      HyperFrames contract:
+        §1  every timed element -> class="clip" + data-start + data-duration
+        §2  video length = root data-duration
+        §3  one paused timeline per composition, registered on window.__timelines
+        §4  deterministic: no Date.now, no unseeded random, no network fetches, no repeat:-1
+        §12 scene files hold <template>; the root holds only scene hosts, media and audio
+    -->
+    <div
+      id="root"
+      data-composition-id="krakatoa"
+      data-start="0"
+      data-duration="10"
+      data-width="1920"
+      data-height="1080"
+      data-fps="30"
+    >
+      <!-- 0.00 – 1.35  HOOK : the human story, not the volcano -->
+      <div
+        id="s-hook"
+        data-composition-id="s-hook"
+        data-composition-src="compositions/s-hook.html"
+        data-start="0"
+        data-duration="1.15"
+        data-track-index="1"
+        data-track-kind="graphics"
+        data-width="1920"
+        data-height="1080"
+      ></div>
+
+      <!-- 1.35 – 3.30  TENSION : a logbook and a wrong guess -->
+      <div
+        id="s-cannon"
+        data-composition-id="s-cannon"
+        data-composition-src="compositions/s-cannon.html"
+        data-start="1.15"
+        data-duration="1.95"
+        data-track-index="1"
+        data-track-kind="graphics"
+        data-width="1920"
+        data-height="1080"
+      ></div>
+
+      <!-- 3.30 – 4.65  REVEAL : the name -->
+      <div
+        id="s-title"
+        data-composition-id="s-title"
+        data-composition-src="compositions/s-title.html"
+        data-start="3.10"
+        data-duration="1.35"
+        data-track-index="1"
+        data-track-kind="graphics"
+        data-width="1920"
+        data-height="1080"
+      ></div>
+
+      <!-- 4.65 – 6.40  PROOF 1 : the number lands (dB) -->
+      <div
+        id="s-decibels"
+        data-composition-id="s-decibels"
+        data-composition-src="compositions/s-decibels.html"
+        data-start="4.45"
+        data-duration="1.95"
+        data-track-index="1"
+        data-track-kind="graphics"
+        data-width="1920"
+        data-height="1080"
+      ></div>
+
+      <!-- 6.40 – 8.20  PROOF 2 : it circled the planet -->
+      <div
+        id="s-globe"
+        data-composition-id="s-globe"
+        data-composition-src="compositions/s-globe.html"
+        data-start="6.40"
+        data-duration="1.80"
+        data-track-index="1"
+        data-track-kind="graphics"
+        data-width="1920"
+        data-height="1080"
+      ></div>
+
+      <!-- 8.20 – 8.95  CLAIM -->
+      <div
+        id="s-claim"
+        data-composition-id="s-claim"
+        data-composition-src="compositions/s-claim.html"
+        data-start="8.20"
+        data-duration="0.75"
+        data-track-index="1"
+        data-track-kind="graphics"
+        data-width="1920"
+        data-height="1080"
+      ></div>
+
+      <!-- 8.95 – 10.00  END CARD -->
+      <div
+        id="s-end"
+        data-composition-id="s-end"
+        data-composition-src="compositions/s-end.html"
+        data-start="8.95"
+        data-duration="1.05"
+        data-track-index="1"
+        data-track-kind="graphics"
+        data-width="1920"
+        data-height="1080"
+      ></div>
+
+      <!-- MUSIC : one bed, ducked under the hit -->
+      <audio
+        id="music"
+        data-start="0"
+        data-duration="10"
+        data-track-index="3"
+        data-volume="1"
+        data-fade-in="0.02"
+        data-fade-out="0.6"
+        src="assets/audio/music.wav"
+      ></audio>
+
+      <!-- SFX : each on its own lane, each on its own picture change -->
+      <audio id="sfx-hit"   data-start="0.05" data-duration="1.35" data-track-index="4" data-volume="0.95" src="assets/audio/hit.wav"></audio>
+      <audio id="sfx-paper" data-start="1.15" data-duration="0.9"  data-track-index="4" data-volume="0.45" src="assets/audio/paper.wav"></audio>
+      <audio id="sfx-whoosh" data-start="3.10" data-duration="0.8" data-track-index="4" data-volume="0.7"  src="assets/audio/whoosh.wav"></audio>
+      <audio id="sfx-swell" data-start="4.45" data-duration="2.1"  data-track-index="4" data-volume="0.85" src="assets/audio/swell.wav"></audio>
+      <audio id="sfx-blast" data-start="7.55" data-duration="2.45" data-track-index="4" data-volume="1.0"  src="assets/audio/blast.wav"></audio>
+      <audio id="sfx-ko"    data-start="8.95" data-duration="1.05" data-track-index="4" data-volume="0.85" src="assets/audio/boom.wav"></audio>
+    </div>
+
+    <script>
+      // The root timeline is paused and never played: the renderer seeks it frame by frame.
+      // Scene timelines are driven by their hosts — never add() them here (they would seek twice).
+      window.__timelines = window.__timelines || {};
+      window.__timelines["krakatoa"] = gsap.timeline({ paused: true });
+    </script>
+  </body>
+</html>

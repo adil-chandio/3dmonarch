@@ -1,0 +1,55 @@
+<template>
+  <style>
+    /* HOOK — 4,800 km away, 0.00–1.15 s — scene root, sized by the canvas, styled by id (contract §12) */
+    #root {
+      position: absolute;
+      inset: 0;
+      width: 1920px;
+      height: 1080px;
+      overflow: hidden;
+    }
+    .stage { position: absolute; inset: 0; }
+.eyebrow { position:absolute; left:132px; top:112px; }
+    .hair    { position:absolute; left:132px; top:148px; width:470px; height:2px; background:#68625a; transform-origin:left center; }
+    .num     { position:absolute; left:120px; top:150px; font-family:Anton; font-size:342px; line-height:0.82; color:#0b0b0c; }
+    .unit    { position:absolute; left:830px; top:300px; font-family:'JetBrains Mono'; font-weight:700; font-size:58px; color:#ff3b1f; }
+    .cap     { position:absolute; left:130px; top:560px; font-family:Inter; font-size:54px; color:#0b0b0c; }
+    .beam    { position:absolute; left:132px; top:812px; width:1656px; height:2px; background:#bab09c; transform-origin:left center; }
+    .beamfill{ position:absolute; left:132px; top:811px; width:1656px; height:3px; background:#ff3b1f; transform-origin:right center; }
+    .origin  { position:absolute; right:132px; top:812px; width:26px; height:26px; border-radius:50%; background:#ff3b1f; margin-top:-13px; }
+    .kicker  { position:absolute; right:132px; top:872px; font-family:'JetBrains Mono'; font-size:19px; color:#0b0b0c; }
+  </style>
+
+  <div id="root" data-composition-id="s-hook" data-width="1920" data-height="1080">
+    <div class="stage plate"></div>
+    <div class="stage grain"></div>
+
+    <div class="eyebrow mono">27 AUGUST 1883 &nbsp;·&nbsp; 10:02 AM</div>
+    <div class="hair"></div>
+
+    <div class="num" data-var-text="distance">4,800</div>
+    <div class="unit">KM</div>
+    <div class="cap">away — and they still heard it.</div>
+
+    <!-- the distance beam: origin on the right, heard 4,800 km to the left -->
+    <div class="beam"></div>
+    <div class="beamfill"></div>
+    <div class="origin"></div>
+    <div class="kicker">KRAKATOA</div>
+  </div>
+
+  <script>
+    var tl = gsap.timeline({ paused: true });
+    // §4: nothing here reads the clock; every value is a function of timeline time
+    tl.from(".hair",     { scaleX: 0, duration: 0.28, ease: "power3.out" }, 0.00);
+    tl.from(".eyebrow",  { autoAlpha: 0, duration: 0.24 }, 0.00);
+    tl.from(".num",      { autoAlpha: 0, scale: 1.24, filter: "blur(30px)", duration: 0.26, ease: "power4.out" }, 0.00);
+    tl.from(".unit",     { autoAlpha: 0, scale: 0.72, duration: 0.20, ease: "back.out(2.6)" }, 0.34);
+    tl.from(".cap",      { autoAlpha: 0, y: 16, duration: 0.28, ease: "power3.out" }, 0.42);
+    tl.from(".beam",     { scaleX: 0, duration: 0.60, ease: "power4.out" }, 0.18);
+    tl.from(".beamfill", { scaleX: 1, duration: 0.75, ease: "power4.out" }, 0.30);
+    tl.from(".origin",   { scale: 0, duration: 0.24, ease: "power4.out" }, 0.26);
+    tl.from(".kicker",   { autoAlpha: 0, duration: 0.24 }, 0.50);
+    window.__timelines["s-hook"] = tl;
+  </script>
+</template>

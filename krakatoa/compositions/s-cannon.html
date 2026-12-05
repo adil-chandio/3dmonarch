@@ -1,0 +1,49 @@
+<template>
+  <style>
+    /* TENSION — the logbook, 1.15–3.10 s — scene root, sized by the canvas, styled by id (contract §12) */
+    #root {
+      position: absolute;
+      inset: 0;
+      width: 1920px;
+      height: 1080px;
+      overflow: hidden;
+    }
+    .stage { position: absolute; inset: 0; }
+    .ghost { position:absolute; inset:0; display:grid; place-items:center; font-family:Anton; font-size:660px; letter-spacing:-26px; color:#212126; }
+    .sheet { position:absolute; left:50%; top:50%; width:1120px; height:396px; margin:-198px 0 0 -560px;
+             background:#e8dfce; border-radius:4px; transform:rotate(-1.6deg);
+             box-shadow:0 40px 90px rgba(0,0,0,.55); padding:62px 0 0 140px; }
+    .sheet .hd  { font-family:'JetBrains Mono'; font-size:16px; letter-spacing:3.6px; color:#88806c; }
+    .sheet .ul  { width:268px; height:2px; background:#b01b09; margin:22px 0 46px; }
+    .sheet .q1, .sheet .q2 { font-family:'JetBrains Mono'; font-size:34px; color:#0b0b0c; line-height:1.7; }
+    .sheet .at  { margin-top:34px; font-family:'JetBrains Mono'; font-size:17px; letter-spacing:2.4px; color:#7a7264; }
+    .stamp { position:absolute; left:50%; top:50%; margin:206px 0 0 -290px; transform:rotate(-7deg);
+             border:4px solid #ff3b1f; color:#ff3b1f; padding:16px 28px;
+             font-family:'JetBrains Mono'; font-weight:700; font-size:27px; letter-spacing:2.6px; }
+  </style>
+
+  <div id="root" data-composition-id="s-cannon" data-width="1920" data-height="1080">
+    <div class="stage plate-ash"></div>
+    <div class="ghost">GUNS</div>
+    <div class="stage grain"></div>
+
+    <div class="sheet">
+      <div class="hd">RODRIGUES · LOG OF THE CHIEF OF POLICE</div>
+      <div class="ul"></div>
+      <div class="q1">“reports, coming from the eastward,</div>
+      <div class="q2">like the distant roar of heavy guns.”</div>
+      <div class="at">— J. WALLIS · CHIEF OF POLICE · 27 AUG 1883</div>
+    </div>
+
+    <div class="stamp">THEY THOUGHT IT WAS CANNON FIRE</div>
+  </div>
+
+  <script>
+    var tl = gsap.timeline({ paused: true });
+    // the sheet falls in as one physical object; the type is already printed on it
+    tl.from(".ghost", { autoAlpha: 0, duration: 0.70, ease: "power3.out" }, 0.00);
+    tl.from(".sheet", { y: 420, rotate: -5.2, duration: 0.40, ease: "power3.out" }, 0.06);
+    tl.from(".stamp", { autoAlpha: 0, scale: 1.16, rotate: -7.0, duration: 0.24, ease: "back.out(2.4)" }, 1.20);
+    window.__timelines["s-cannon"] = tl;
+  </script>
+</template>

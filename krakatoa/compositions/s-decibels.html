@@ -1,0 +1,57 @@
+<template>
+  <style>
+    /* PROOF 1 — 180 dB, 4.45–6.40 s — scene root, sized by the canvas, styled by id (contract §12) */
+    #root {
+      position: absolute;
+      inset: 0;
+      width: 1920px;
+      height: 1080px;
+      overflow: hidden;
+    }
+    .stage { position: absolute; inset: 0; }
+    .eb   { position:absolute; left:132px; top:134px; font-family:'JetBrains Mono'; font-size:21px; letter-spacing:4.2px; color:#928b7f; }
+    .eh   { position:absolute; left:132px; top:176px; width:620px; height:2px; background:#68625a; transform-origin:left center; }
+    .num  { position:absolute; left:126px; top:150px; font-family:Anton; font-size:430px; line-height:0.82; letter-spacing:-12px; color:#ff3b1f; }
+    .unit { position:absolute; left:1000px; top:270px; font-family:'JetBrains Mono'; font-weight:700; font-size:74px; color:#aaa293; }
+    .cap  { position:absolute; left:136px; top:588px; font-family:Inter; font-size:42px; color:#c4bca9; }
+    .axis { position:absolute; left:132px; top:812px; width:1656px; height:2px; background:#4e4a44; transform-origin:left center; }
+    .fill { position:absolute; left:132px; top:803px; height:9px; background:#ff3b1f; opacity:.85; transform-origin:left center; }
+    .ndl  { position:absolute; top:754px; width:4px; height:66px; background:#ff3b1f; }
+    .ref  { position:absolute; top:912px; font-family:'JetBrains Mono'; font-size:15px; letter-spacing:2.6px; color:#968e82; transform:translateX(-50%); }
+  </style>
+
+  <div id="root" data-composition-id="s-decibels" data-width="1920" data-height="1080">
+    <div class="stage plate-ash"></div>
+    <div class="stage grain"></div>
+
+    <div class="eb">MEASURED 160 KM FROM THE VOLCANO · BATAVIA GASWORKS</div>
+    <div class="eh"></div>
+
+    <div class="num"><span class="d">1</span><span class="d">8</span><span class="d">0</span></div>
+    <div class="unit">dB</div>
+    <div class="cap">the loudest sound ever measured on Earth</div>
+
+    <!-- the axis is the instrument: it fills to 180 of a 194 dB scale -->
+    <div class="axis"></div>
+    <div class="fill"></div>
+    <div class="ndl"></div>
+
+    <div class="ref" style="left:calc(132px + 1656px * 0.670)">PAIN THRESHOLD</div>
+    <div class="ref" style="left:calc(132px + 1656px * 1.000)">LIMIT OF SOUND IN AIR</div>
+  </div>
+
+  <script>
+    var tl = gsap.timeline({ paused: true });
+    tl.from(".eb", { autoAlpha: 0, duration: 0.30 }, 0.00);
+    tl.from(".eh", { scaleX: 0, duration: 0.30, ease: "power3.out" }, 0.00);
+    tl.from(".num .d", { autoAlpha: 0, y: 40, duration: 0.24, stagger: 0.03, ease: "power3.out" }, 0.04);
+    tl.from(".unit", { autoAlpha: 0, scale: 0.7, duration: 0.24, ease: "back.out(2.8)" }, 0.50);
+    tl.from(".cap", { autoAlpha: 0, y: 14, duration: 0.34 }, 0.58);
+    tl.from(".axis", { scaleX: 0, duration: 0.56, ease: "power4.out" }, 0.16);
+    // the bar travels to 180/194 of the scale; the number is the same fact twice
+    tl.fromTo(".fill", { scaleX: 0 }, { scaleX: 0.928, duration: 0.60, ease: "power4.out" }, 0.22);
+    tl.fromTo(".ndl", { x: 0 }, { x: 1536, duration: 0.60, ease: "power4.inOut" }, 0.46);
+    tl.from(".ref", { autoAlpha: 0, duration: 0.24, stagger: 0.06 }, 0.70);
+    window.__timelines["s-decibels"] = tl;
+  </script>
+</template>
