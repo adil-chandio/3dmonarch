@@ -1,55 +1,74 @@
 <template>
   <style>
-    /* HOOK — 4,800 km away, 0.00–1.15 s — scene root, sized by the canvas, styled by id (contract §12) */
-    #root {
-      position: absolute;
-      inset: 0;
-      width: 1920px;
-      height: 1080px;
-      overflow: hidden;
-    }
+    /* s-hook — HOOK · the number, then the distance — 0.00–1.20 s
+       Scene root: sized by the canvas, styled by id (contract §12). */
+    #root { position: absolute; inset: 0; width: 1920px; height: 1080px; overflow: hidden; }
     .stage { position: absolute; inset: 0; }
-.eyebrow { position:absolute; left:132px; top:112px; }
-    .hair    { position:absolute; left:132px; top:148px; width:470px; height:2px; background:#68625a; transform-origin:left center; }
-    .num     { position:absolute; left:120px; top:150px; font-family:Anton; font-size:342px; line-height:0.82; color:#0b0b0c; }
-    .unit    { position:absolute; left:830px; top:300px; font-family:'JetBrains Mono'; font-weight:700; font-size:58px; color:#ff3b1f; }
-    .cap     { position:absolute; left:130px; top:560px; font-family:Inter; font-size:54px; color:#0b0b0c; }
-    .beam    { position:absolute; left:132px; top:812px; width:1656px; height:2px; background:#bab09c; transform-origin:left center; }
-    .beamfill{ position:absolute; left:132px; top:811px; width:1656px; height:3px; background:#ff3b1f; transform-origin:right center; }
-    .origin  { position:absolute; right:132px; top:812px; width:26px; height:26px; border-radius:50%; background:#ff3b1f; margin-top:-13px; }
-    .kicker  { position:absolute; right:132px; top:872px; font-family:'JetBrains Mono'; font-size:19px; color:#0b0b0c; }
+    .frame { position: absolute; inset: 34px; border: 1px solid #928b7f; opacity: .35; }
+    .eyebrow { position:absolute; left:132px; top:106px; font-family:'JetBrains Mono'; font-size:24px;
+                letter-spacing:5px; color:#686259; }
+    .rule    { position:absolute; left:132px; top:146px; width:470px; height:2px; background:#686259;
+                transform-origin:left center; }
+    .num     { position:absolute; left:120px; top:214px; font-family:Anton; font-size:342px;
+                line-height:.9; letter-spacing:-10px; color:#0b0b0c; }
+    .badge   { position:absolute; left:1076px; top:236px; font-family:'JetBrains Mono'; font-weight:700;
+                font-size:58px; letter-spacing:3px; color:#ff3b1f; }
+    .cap     { position:absolute; left:130px; top:590px; font-family:Inter; font-size:54px; color:#0b0b0c; }
+    .beam    { position:absolute; left:132px; top:812px; height:2px; width:1656px; background:#bcb29e;
+                transform-origin:left center; }
+    .fill    { position:absolute; left:132px; top:811px; height:3px; background:#ff3b1f;
+                transform-origin:left center; }
+    .origin  { position:absolute; right:130px; top:800px; width:24px; height:24px; border-radius:50%;
+                background:#ff3b1f; }
+    .olbl    { position:absolute; right:130px; top:838px; text-align:right; font-family:'JetBrains Mono';
+                font-size:19px; letter-spacing:3px; color:#0b0b0c; }
+    .osub    { position:absolute; right:130px; top:866px; text-align:right; font-family:'JetBrains Mono';
+                font-size:15px; letter-spacing:3.4px; color:#928b7f; }
+    .rlbl    { position:absolute; left:132px; top:838px; font-family:'JetBrains Mono'; font-size:19px;
+                letter-spacing:3px; color:#0b0b0c; }
+    .quote   { position:absolute; left:130px; top:892px; font-family:Inter; font-size:34px; color:#2a2620; }
+    .attr    { position:absolute; left:132px; top:946px; font-family:'JetBrains Mono'; font-size:17px;
+                letter-spacing:3.2px; color:#686259; }
+    
   </style>
 
   <div id="root" data-composition-id="s-hook" data-width="1920" data-height="1080">
-    <div class="stage plate"></div>
+    <div class="stage plate-paper"></div>
     <div class="stage grain"></div>
-
-    <div class="eyebrow mono">27 AUGUST 1883 &nbsp;·&nbsp; 10:02 AM</div>
-    <div class="hair"></div>
-
-    <div class="num" data-var-text="distance">4,800</div>
-    <div class="unit">KM</div>
+    <div class="frame"></div>
+    <div class="eyebrow">27 AUGUST 1883   ·   10:02 AM</div>
+    <div class="rule"></div>
+    <div class="num" data-count="4800" data-decimals="0">4,800</div>
+    <div class="badge">KM</div>
     <div class="cap">away — and they still heard it.</div>
-
-    <!-- the distance beam: origin on the right, heard 4,800 km to the left -->
     <div class="beam"></div>
-    <div class="beamfill"></div>
+    <div class="fill"></div>
     <div class="origin"></div>
-    <div class="kicker">KRAKATOA</div>
+    <div class="olbl">KRAKATOA</div>
+    <div class="osub">ORIGIN</div>
+    <div class="rlbl">RODRIGUES</div>
+    <div class="quote">“like the distant roar of heavy guns”</div>
+    <div class="attr">— J. WALLIS, CHIEF OF POLICE</div>
+    
   </div>
 
   <script>
     var tl = gsap.timeline({ paused: true });
-    // §4: nothing here reads the clock; every value is a function of timeline time
-    tl.from(".hair",     { scaleX: 0, duration: 0.28, ease: "power3.out" }, 0.00);
-    tl.from(".eyebrow",  { autoAlpha: 0, duration: 0.24 }, 0.00);
-    tl.from(".num",      { autoAlpha: 0, scale: 1.24, filter: "blur(30px)", duration: 0.26, ease: "power4.out" }, 0.00);
-    tl.from(".unit",     { autoAlpha: 0, scale: 0.72, duration: 0.20, ease: "back.out(2.6)" }, 0.34);
-    tl.from(".cap",      { autoAlpha: 0, y: 16, duration: 0.28, ease: "power3.out" }, 0.42);
-    tl.from(".beam",     { scaleX: 0, duration: 0.60, ease: "power4.out" }, 0.18);
-    tl.from(".beamfill", { scaleX: 1, duration: 0.75, ease: "power4.out" }, 0.30);
-    tl.from(".origin",   { scale: 0, duration: 0.24, ease: "power4.out" }, 0.26);
-    tl.from(".kicker",   { autoAlpha: 0, duration: 0.24 }, 0.50);
-    window.__timelines["s-hook"] = tl;
+    tl.from(".eyebrow", { autoAlpha: 0, duration: 0.22, ease: "power3.out" }, 0.00);
+    tl.from(".rule", { scaleX: 0, duration: 0.30, ease: "power3.out" }, 0.00);
+    tl.from(".num", { autoAlpha: 0, scale: 1.22, filter: "blur(28px)", duration: 0.24, ease: "power4.out" }, 0.00);
+    tl.fromTo(".num", { "--n": 0 }, { "--n": 4800, duration: 0.52, ease: "expo.out" }, 0.04);
+    tl.from(".badge", { autoAlpha: 0, scale: 0.7, duration: 0.18, ease: "back.out(2.6)" }, 0.52);
+    tl.from(".cap", { autoAlpha: 0, y: 14, duration: 0.22, ease: "power3.out" }, 0.30);
+    tl.from(".beam", { scaleX: 0, duration: 0.42, ease: "power4.out" }, 0.14);
+    tl.from(".fill", { scaleX: 0, duration: 0.62, ease: "power4.out" }, 0.24);
+    tl.from(".origin", { scale: 0, duration: 0.22, ease: "power4.out" }, 0.22);
+    tl.from(".olbl, .osub", { autoAlpha: 0, x: 12, duration: 0.20 }, 0.26);
+    tl.from(".rlbl", { autoAlpha: 0, x: -12, duration: 0.24 }, 0.46);
+    tl.from(".quote", { autoAlpha: 0, y: 12, duration: 0.30 }, 0.72);
+    tl.from(".attr", { autoAlpha: 0, duration: 0.22 }, 0.82);
+    tl.to("#root", { scale: 1.035, duration: 1.20, ease: "sine.inOut" }, 0.00);
+    // register: one paused timeline per composition, seeked by absolute time
+    (window.__timelines = window.__timelines || {})["s-hook"] = tl;
   </script>
 </template>

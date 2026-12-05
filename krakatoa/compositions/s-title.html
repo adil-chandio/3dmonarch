@@ -1,52 +1,52 @@
 <template>
   <style>
-    /* REVEAL — KRAKATOA, 3.10–4.45 s — scene root, sized by the canvas, styled by id (contract §12) */
-    #root {
-      position: absolute;
-      inset: 0;
-      width: 1920px;
-      height: 1080px;
-      overflow: hidden;
-    }
+    /* s-title — REVEAL · the word — 3.05–4.45 s
+       Scene root: sized by the canvas, styled by id (contract §12). */
+    #root { position: absolute; inset: 0; width: 1920px; height: 1080px; overflow: hidden; }
     .stage { position: absolute; inset: 0; }
-    .field { position:absolute; left:0; top:292px; width:1920px; height:424px; background:#ff3b1f; transform-origin:left center; }
-    .word  { position:absolute; left:0; top:0; width:1920px; height:1080px; display:grid; place-items:center;
-             font-family:Anton; font-size:372px; letter-spacing:-16px; color:#0b0b0c; }
+    .frame { position: absolute; inset: 34px; border: 1px solid #928b7f; opacity: .35; }
+    .slab  { position:absolute; left:0; top:292px; width:100%; height:424px; background:#ff3b1f;
+              transform-origin:left center; }
+    .word  { position:absolute; left:0; right:0; top:318px; text-align:center; font-family:Anton;
+              font-size:366px; line-height:1; letter-spacing:-15px; color:#0b0b0c; }
     .word span { display:inline-block; }
-    .sub   { position:absolute; left:0; top:740px; width:1920px; text-align:center;
-             font-family:'JetBrains Mono'; font-size:25px; letter-spacing:5.2px; color:#0b0b0c; }
-    .r     { position:absolute; left:530px; top:674px; width:860px; height:3px; background:#0b0b0c; transform-origin:center; }
-    .top   { position:absolute; top:150px; font-family:'JetBrains Mono'; font-size:19px; letter-spacing:4.6px; color:#928b7f; }
+    .sub   { position:absolute; left:0; right:0; top:744px; text-align:center; font-family:'JetBrains Mono';
+              font-size:25px; letter-spacing:5.2px; color:#0b0b0c; }
+    .subr  { position:absolute; left:calc(50% - 430px); top:722px; width:860px; height:3px; background:#0b0b0c;
+              transform-origin:center; }
+    .meta  { position:absolute; left:132px; top:132px; font-family:'JetBrains Mono'; font-size:19px;
+              letter-spacing:4.6px; color:#928b7f; }
+    .meta2 { position:absolute; right:132px; top:132px; font-family:'JetBrains Mono'; font-size:19px;
+              letter-spacing:4.6px; color:#928b7f; }
+    .metar { position:absolute; left:132px; top:166px; width:1656px; height:1px; background:#686259; }
+    
   </style>
 
   <div id="root" data-composition-id="s-title" data-width="1920" data-height="1080">
-    <div class="stage plate"></div>
-    <div class="field"></div>
+    <div class="stage plate-paper"></div>
     <div class="stage grain"></div>
-
-    <div class="top" style="left:132px">CHAPTER 01</div>
-    <div class="top" style="right:132px">THE LOUDEST SOUND</div>
-
-    <div class="word" aria-label="KRAKATOA">
-      <span>K</span><span>R</span><span>A</span><span>K</span><span>A</span><span>T</span><span>O</span><span>A</span>
-    </div>
-
-    <div class="r"></div>
-    <div class="sub">SUNDA STRAIT &nbsp;·&nbsp; 26–27 AUGUST 1883 &nbsp;·&nbsp; 10:02 AM</div>
+    <div class="frame"></div>
+    <div class="slab"></div>
+    <div class="word"><span>K</span><span>R</span><span>A</span><span>K</span><span>A</span><span>T</span><span>O</span><span>A</span></div>
+    <div class="subr"></div>
+    <div class="sub">SUNDA STRAIT   ·   26–27 AUGUST 1883   ·   10:02 AM</div>
+    <div class="meta">CHAPTER 01</div>
+    <div class="meta2">THE LOUDEST SOUND</div>
+    <div class="metar"></div>
+    
   </div>
 
   <script>
     var tl = gsap.timeline({ paused: true });
-    // each letter is its own clip: the stagger is the cut
-    gsap.utils.toArray(".word span").forEach(function (el, i) {
-      tl.from(el, { autoAlpha: 0, y: 170, scale: 1.12, filter: "blur(26px)",
-                    duration: 0.26, ease: "power4.out" }, i * 0.042);
-    });
-    tl.from(".field", { scaleX: 0, duration: 0.30, ease: "power4.out" }, 0.26);
-    tl.to(".field",   { scaleX: 0, transformOrigin: "right center", duration: 0.28, ease: "power3.in" }, 0.94);
-    tl.from(".r",     { scaleX: 0, duration: 0.36, ease: "power3.out" }, 0.50);
-    tl.from(".sub",   { autoAlpha: 0, y: 12, duration: 0.32 }, 0.52);
-    tl.from(".top",   { autoAlpha: 0, duration: 0.38 }, 0.42);
-    window.__timelines["s-title"] = tl;
+    tl.from(".slab", { scaleX: 0.0, duration: 0.28, ease: "power4.out" }, 0.16);
+    tl.from(".slab", { scaleY: 0.02, duration: 0.10, ease: "power2.out" }, 0.00);
+    tl.from(".word span", { y: 168, scale: 1.10, autoAlpha: 0, filter: "blur(24px)", duration: 0.24, stagger: 0.040, ease: "power4.out" }, 0.00);
+    tl.from(".subr", { scaleX: 0, duration: 0.32, ease: "power3.out" }, 0.40);
+    tl.from(".sub", { autoAlpha: 0, y: 10, duration: 0.30 }, 0.42);
+    tl.from(".meta, .meta2", { autoAlpha: 0, duration: 0.28 }, 0.36);
+    tl.from(".metar", { scaleX: 0, duration: 0.34, ease: "power3.out" }, 0.36);
+    tl.from("#root", { scale: 1.03, duration: 1.40, ease: "sine.inOut" }, 0.00);
+    // register: one paused timeline per composition, seeked by absolute time
+    (window.__timelines = window.__timelines || {})["s-title"] = tl;
   </script>
 </template>

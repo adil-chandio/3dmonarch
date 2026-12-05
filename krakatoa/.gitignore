@@ -1,4 +1,7 @@
 # render intermediates: reproducible from source, never committed
 .hyperframes/
 renders/*.png
-renders/mix-master.wav
+renders/mix*.wav
+renders/*.m4a
+renders/video-only.mp4
+__pycache__/

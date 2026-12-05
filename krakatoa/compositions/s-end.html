@@ -1,48 +1,52 @@
 <template>
   <style>
-    /* END CARD — 36,417, 8.95–10.00 s — scene root, sized by the canvas, styled by id (contract §12) */
-    #root {
-      position: absolute;
-      inset: 0;
-      width: 1920px;
-      height: 1080px;
-      overflow: hidden;
-    }
+    /* s-end — END · the toll — 9.00–10.00 s
+       Scene root: sized by the canvas, styled by id (contract §12). */
+    #root { position: absolute; inset: 0; width: 1920px; height: 1080px; overflow: hidden; }
     .stage { position: absolute; inset: 0; }
-    .glow { position:absolute; left:0; right:0; bottom:0; height:440px; background:linear-gradient(0deg,#781608,#78160800); opacity:.9; }
-    .num  { position:absolute; left:122px; top:196px; font-family:Anton; font-size:290px; letter-spacing:-8px; color:#ff3b1f; }
-    .lab  { position:absolute; left:132px; top:466px; font-family:'JetBrains Mono'; font-size:28px; letter-spacing:7px; color:#e8dfce; }
-    .rule { position:absolute; left:132px; top:556px; width:1080px; height:2px; background:#605c54; transform-origin:left center; }
-    .mark { position:absolute; left:128px; top:596px; font-family:Anton; font-size:120px; letter-spacing:-5px; color:#e8dfce; }
-    .yr   { position:absolute; left:1010px; top:596px; font-family:Anton; font-size:120px; letter-spacing:-5px; color:#ff3b1f; }
-    .src  { position:absolute; left:132px; top:990px; font-family:'JetBrains Mono'; font-size:18px; letter-spacing:3.2px; color:#766f64; }
-    .mk   { position:absolute; right:132px; top:990px; font-family:'JetBrains Mono'; font-size:18px; letter-spacing:3.2px; color:#766f64; }
+    .frame { position: absolute; inset: 34px; border: 1px solid #928b7f; opacity: .35; }
+    .wash { position:absolute; left:0; bottom:0; width:100%; height:320px;
+             background:radial-gradient(ellipse at 50% 130%, rgba(124,24,9,.55), transparent 70%); }
+    .num  { position:absolute; left:120px; top:180px; font-family:Anton; font-size:290px;
+             line-height:.9; letter-spacing:-8px; color:#ff3b1f; }
+    .lbl  { position:absolute; left:132px; top:452px; font-family:'JetBrains Mono'; font-size:28px;
+             letter-spacing:7px; color:#e8dfce; }
+    .r    { position:absolute; left:132px; top:554px; width:1080px; height:2px; background:#605a52;
+             transform-origin:left center; }
+    .w1   { position:absolute; left:130px; top:600px; font-family:Anton; font-size:120px;
+             letter-spacing:-5px; color:#e8dfce; }
+    .w2   { position:absolute; left:0; top:600px; font-family:Anton; font-size:120px;
+             letter-spacing:-5px; color:#ff3b1f; }
+    .src  { position:absolute; bottom:92px; font-family:'JetBrains Mono'; font-size:18px; letter-spacing:3.2px;
+             color:#766f65; }
+    
   </style>
 
   <div id="root" data-composition-id="s-end" data-width="1920" data-height="1080">
     <div class="stage plate-ash"></div>
-    <div class="glow"></div>
     <div class="stage grain"></div>
-
-    <div class="num" data-var-text="deaths">36,417</div>
-    <div class="lab">PEOPLE KILLED</div>
-    <div class="rule"></div>
-
-    <div class="mark">KRAKATOA</div>
-    <div class="yr">1883</div>
-
-    <div class="src">SOURCE · ROYAL SOCIETY, REPORT ON KRAKATOA, 1888</div>
-    <div class="mk">MADE WITH HYPERFRAMES</div>
+    <div class="frame"></div>
+    <div class="wash"></div>
+    <div class="num" data-count="36417" data-decimals="0">36,417</div>
+    <div class="lbl">PEOPLE KILLED</div>
+    <div class="r"></div>
+    <div class="w1">KRAKATOA</div>
+    <div class="w2">1883</div>
+    <div class="src" style="left:132px;">SOURCE · ROYAL SOCIETY, REPORT ON KRAKATOA, 1888</div>
+    <div class="src" style="right:132px;">MADE WITH HYPERFRAMES</div>
+    
   </div>
 
   <script>
     var tl = gsap.timeline({ paused: true });
-    tl.from(".glow", { autoAlpha: 0, duration: 0.42 }, 0.00);
-    tl.from(".num",  { autoAlpha: 0, y: 30, duration: 0.30, ease: "power3.out" }, 0.02);
-    tl.from(".lab",  { autoAlpha: 0, duration: 0.28 }, 0.16);
-    tl.from(".rule", { scaleX: 0, duration: 0.32, ease: "power4.out" }, 0.24);
-    tl.from([".mark", ".yr"], { autoAlpha: 0, y: 20, duration: 0.34, stagger: 0.04, ease: "power3.out" }, 0.30);
-    tl.from([".src", ".mk"], { autoAlpha: 0, duration: 0.36 }, 0.44);
-    window.__timelines["s-end"] = tl;
+    tl.from(".wash", { autoAlpha: 0, duration: 0.40 }, 0.00);
+    tl.fromTo(".num", { "--n": 0 }, { "--n": 36417, duration: 0.28, ease: "expo.out" }, 0.02);
+    tl.from(".lbl", { autoAlpha: 0, duration: 0.24 }, 0.12);
+    tl.from(".r", { scaleX: 0, duration: 0.28, ease: "power3.out" }, 0.18);
+    tl.from(".w1", { autoAlpha: 0, y: 18, duration: 0.30 }, 0.24);
+    tl.from(".w2", { autoAlpha: 0, y: 18, duration: 0.30 }, 0.28);
+    tl.from(".src", { autoAlpha: 0, duration: 0.30 }, 0.34);
+    // register: one paused timeline per composition, seeked by absolute time
+    (window.__timelines = window.__timelines || {})["s-end"] = tl;
   </script>
 </template>
