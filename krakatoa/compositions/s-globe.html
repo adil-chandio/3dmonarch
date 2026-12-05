@@ -1,0 +1,62 @@
+<template>
+  <style>
+    /* PROOF 2 — the wave circles the Earth, 6.40–8.20 s — scene root, sized by the canvas, styled by id (contract §12) */
+    #root {
+      position: absolute;
+      inset: 0;
+      width: 1920px;
+      height: 1080px;
+      overflow: hidden;
+    }
+    .stage { position: absolute; inset: 0; }
+    .globe { position:absolute; right:120px; top:270px; width:600px; height:600px; border-radius:50%; border:2px solid #605c54; }
+    .ring  { position:absolute; left:50%; top:50%; width:20px; height:20px; margin:-10px 0 0 -10px;
+             border-radius:50%; border:3px solid #ff3b1f; }
+    .src   { position:absolute; left:270px; top:426px; width:20px; height:20px; margin:-10px 0 0 -10px; border-radius:50%; background:#ff3b1f; }
+    .lbl   { position:absolute; left:150px; top:470px; font-family:'JetBrains Mono'; font-weight:700; font-size:16px; letter-spacing:3px; color:#ff3b1f; }
+    .h     { position:absolute; left:132px; top:300px; width:260px; height:5px; background:#ff3b1f; transform-origin:left center; }
+    .ln1,.ln2,.ln3 { position:absolute; left:128px; font-family:Anton; font-size:92px; letter-spacing:-2.6px; color:#e8dfce; }
+    .ln1 { top:364px; } .ln2 { top:456px; } .ln3 { top:548px; }
+    .cnt   { position:absolute; left:128px; top:668px; font-family:Anton; font-size:128px; letter-spacing:-3.4px; color:#ff3b1f; }
+    .src2  { position:absolute; left:132px; top:792px; font-family:'JetBrains Mono'; font-size:19px; letter-spacing:3.4px; color:#928b7f; }
+    .src3  { position:absolute; left:132px; top:826px; font-family:'JetBrains Mono'; font-size:19px; letter-spacing:3.4px; color:#68625a; }
+  </style>
+
+  <div id="root" data-composition-id="s-globe" data-width="1920" data-height="1080">
+    <div class="stage plate-ash"></div>
+    <div class="stage grain"></div>
+
+    <div class="globe"></div>
+    <div class="src"></div>
+    <div class="lbl">KRAKATOA</div>
+    <div class="ring r1"></div>
+    <div class="ring r2"></div>
+    <div class="ring r3"></div>
+
+    <div class="h"></div>
+    <div class="ln1">THE PRESSURE</div>
+    <div class="ln2">WAVE CIRCLED</div>
+    <div class="ln3">THE EARTH</div>
+
+    <div class="cnt">4×</div>
+    <div class="src2">RECORDED ON BAROGRAPHS WORLDWIDE</div>
+    <div class="src3">FOR FIVE DAYS AFTER THE BLAST</div>
+  </div>
+
+  <script>
+    var tl = gsap.timeline({ paused: true });
+    tl.from(".globe", { autoAlpha: 0, scale: 0.9, duration: 0.50, ease: "power3.out" }, 0.00);
+    tl.from(".src",   { scale: 0, duration: 0.16, ease: "power4.out" }, 0.00);
+    tl.from(".lbl",   { autoAlpha: 0, duration: 0.20 }, 0.06);
+    tl.from(".h",     { scaleX: 0, duration: 0.22, ease: "power3.out" }, 0.00);
+    tl.from([".ln1", ".ln2", ".ln3"], { autoAlpha: 0, y: 24, duration: 0.30, stagger: 0.05, ease: "power3.out" }, 0.00);
+    // three rings travel outward from the origin; each is a clip with its own window
+    tl.fromTo(".r1", { scale: 0, autoAlpha: 1 }, { scale: 30, autoAlpha: 0, duration: 1.10, ease: "expo.out" }, 0.12);
+    tl.fromTo(".r2", { scale: 0, autoAlpha: 1 }, { scale: 30, autoAlpha: 0, duration: 1.10, ease: "expo.out" }, 0.32);
+    tl.fromTo(".r3", { scale: 0, autoAlpha: 1 }, { scale: 30, autoAlpha: 0, duration: 1.10, ease: "expo.out" }, 0.52);
+    tl.from(".cnt",  { autoAlpha: 0, scale: 0.6, duration: 0.30, ease: "back.out(2.2)" }, 0.62);
+    tl.from(".src2", { autoAlpha: 0, duration: 0.26 }, 0.70);
+    tl.from(".src3", { autoAlpha: 0, duration: 0.26 }, 0.80);
+    window.__timelines["s-globe"] = tl;
+  </script>
+</template>

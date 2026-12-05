@@ -1,0 +1,93 @@
+/*
+  Type system — one superfamily pair, one accent, no decoration.
+  Display: Anton (condensed grotesque, cinematic). Mono: JetBrains Mono (instrument).
+  The accent is rationed: it marks the number, the wave, the eye. Nothing else.
+*/
+
+:root {
+  --ink: #0b0b0c;
+  --paper: #f2ede3;
+  --paper-warm: #e8dfcd;
+  --ash: #1a1a1d;
+  --ember: #ff3b1f;
+  --ember-deep: #b51f0b;
+  --steel: #8a8378;
+  --steel-dim: #5c574f;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html,
+body {
+  background: var(--paper);
+  font-family: "Inter", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+@font-face {
+  font-family: "Anton";
+  src: url("../fonts/Anton-Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-display: block;
+}
+@font-face {
+  font-family: "Inter";
+  src: url("../fonts/Inter-Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-display: block;
+}
+@font-face {
+  font-family: "Inter";
+  src: url("../fonts/Inter-Bold.ttf") format("truetype");
+  font-weight: 700;
+  font-display: block;
+}
+@font-face {
+  font-family: "Inter";
+  src: url("../fonts/Inter-Black.ttf") format("truetype");
+  font-weight: 900;
+  font-display: block;
+}
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("../fonts/JetBrainsMono-Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-display: block;
+}
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("../fonts/JetBrainsMono-Bold.ttf") format("truetype");
+  font-weight: 700;
+  font-display: block;
+}
+
+.display {
+  font-family: "Anton", sans-serif;
+  font-weight: 400;
+  line-height: 0.82;
+  letter-spacing: -0.005em;
+  text-transform: uppercase;
+}
+
+.mono {
+  font-family: "JetBrains Mono", monospace;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.numeral {
+  font-family: "Anton", sans-serif;
+  font-variant-numeric: tabular-nums;
+  line-height: 0.78;
+  letter-spacing: -0.03em;
+}
+
+.body {
+  font-family: "Inter", sans-serif;
+  font-weight: 400;
+}

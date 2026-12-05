@@ -1,0 +1,4 @@
+# render intermediates: reproducible from source, never committed
+.hyperframes/
+renders/*.png
+renders/mix-master.wav

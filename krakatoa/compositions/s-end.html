@@ -1,0 +1,48 @@
+<template>
+  <style>
+    /* END CARD — 36,417, 8.95–10.00 s — scene root, sized by the canvas, styled by id (contract §12) */
+    #root {
+      position: absolute;
+      inset: 0;
+      width: 1920px;
+      height: 1080px;
+      overflow: hidden;
+    }
+    .stage { position: absolute; inset: 0; }
+    .glow { position:absolute; left:0; right:0; bottom:0; height:440px; background:linear-gradient(0deg,#781608,#78160800); opacity:.9; }
+    .num  { position:absolute; left:122px; top:196px; font-family:Anton; font-size:290px; letter-spacing:-8px; color:#ff3b1f; }
+    .lab  { position:absolute; left:132px; top:466px; font-family:'JetBrains Mono'; font-size:28px; letter-spacing:7px; color:#e8dfce; }
+    .rule { position:absolute; left:132px; top:556px; width:1080px; height:2px; background:#605c54; transform-origin:left center; }
+    .mark { position:absolute; left:128px; top:596px; font-family:Anton; font-size:120px; letter-spacing:-5px; color:#e8dfce; }
+    .yr   { position:absolute; left:1010px; top:596px; font-family:Anton; font-size:120px; letter-spacing:-5px; color:#ff3b1f; }
+    .src  { position:absolute; left:132px; top:990px; font-family:'JetBrains Mono'; font-size:18px; letter-spacing:3.2px; color:#766f64; }
+    .mk   { position:absolute; right:132px; top:990px; font-family:'JetBrains Mono'; font-size:18px; letter-spacing:3.2px; color:#766f64; }
+  </style>
+
+  <div id="root" data-composition-id="s-end" data-width="1920" data-height="1080">
+    <div class="stage plate-ash"></div>
+    <div class="glow"></div>
+    <div class="stage grain"></div>
+
+    <div class="num" data-var-text="deaths">36,417</div>
+    <div class="lab">PEOPLE KILLED</div>
+    <div class="rule"></div>
+
+    <div class="mark">KRAKATOA</div>
+    <div class="yr">1883</div>
+
+    <div class="src">SOURCE · ROYAL SOCIETY, REPORT ON KRAKATOA, 1888</div>
+    <div class="mk">MADE WITH HYPERFRAMES</div>
+  </div>
+
+  <script>
+    var tl = gsap.timeline({ paused: true });
+    tl.from(".glow", { autoAlpha: 0, duration: 0.42 }, 0.00);
+    tl.from(".num",  { autoAlpha: 0, y: 30, duration: 0.30, ease: "power3.out" }, 0.02);
+    tl.from(".lab",  { autoAlpha: 0, duration: 0.28 }, 0.16);
+    tl.from(".rule", { scaleX: 0, duration: 0.32, ease: "power4.out" }, 0.24);
+    tl.from([".mark", ".yr"], { autoAlpha: 0, y: 20, duration: 0.34, stagger: 0.04, ease: "power3.out" }, 0.30);
+    tl.from([".src", ".mk"], { autoAlpha: 0, duration: 0.36 }, 0.44);
+    window.__timelines["s-end"] = tl;
+  </script>
+</template>
