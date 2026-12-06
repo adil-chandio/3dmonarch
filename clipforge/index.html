@@ -27,9 +27,19 @@
   .layer{position:absolute;inset:0}
 
   /* ---------- the cut's world ---------- */
-  #A{background:var(--dark)}
-  #A2{background:var(--dark)}
-  #A2 .kick{top:auto;bottom:7.4%;left:8.2%}
+  #A{background:transparent;z-index:2}
+  /* the hero owns the frame: its type sits over the footage, it is never
+     buried under a plate. v2 let #B paint over this text for three seconds. */
+  /* one label, over the studio. paper, so it reads on any pixel of the UI */
+  #A .corner{position:absolute;right:5.4%;bottom:5.2%;z-index:2;background:var(--ground);
+    border-right:8px solid var(--ember);padding:18px 26px 20px;font-family:"JetBrains Mono",monospace;
+    font-size:29px;letter-spacing:.06em;color:var(--ink)}
+  #A2{background:transparent;opacity:0;visibility:hidden;z-index:7}
+  #A2 .a2plate{position:absolute;left:8.2%;bottom:7.4%;background:var(--ground);
+    border-left:10px solid var(--ember);padding:26px 34px 28px}
+  #A2 .a2k{font-family:"JetBrains Mono",monospace;font-size:29px;letter-spacing:.18em;
+    text-transform:uppercase;color:var(--ember);font-weight:600}
+  #A2 .a2n{font-weight:900;font-size:64px;letter-spacing:-.02em;color:var(--ink);margin-top:8px}
   #A .grid{position:absolute;left:62.5%;top:15%;width:27%;height:70%;
     background-image:repeating-linear-gradient(90deg,#2A2D34 0 1px,transparent 1px 40px)}
   .big{position:absolute;left:8.2%;margin:0;font-weight:900;letter-spacing:-.028em;line-height:.80;
@@ -41,7 +51,7 @@
     font-size:30px;letter-spacing:.06em;color:#8E949C}
 
   /* ---------- the studio's world ---------- */
-  #B{background:#0A0B0D}
+  #B{background:#0A0B0D;z-index:6}
   #B .stage{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden}
   #B .screen{position:absolute;left:0;top:0;width:1920px;height:1080px;object-fit:cover}
   /* a 2x insert sits in a box: the app stays visible around it, and any caption
@@ -54,7 +64,7 @@
     background:radial-gradient(120% 90% at 50% 45%,transparent 55%,rgba(6,7,9,.55) 100%)}
   /* the callout: paper chip with a hairline, real numbers from the capture */
   .callout{position:absolute;left:0;top:0;background:var(--ground);border:3px solid var(--ink);
-    padding:22px 30px 24px;opacity:0}
+    padding:22px 30px 24px;opacity:0;z-index:9}
   .callout .k{font-family:"JetBrains Mono",monospace;font-size:29px;letter-spacing:.16em;
     text-transform:uppercase;color:var(--ember);font-weight:600}
   .callout .v{font-weight:900;font-size:54px;line-height:1.02;letter-spacing:-.022em;color:var(--ink);margin-top:6px}
@@ -70,13 +80,70 @@
   .cap .t em{font-style:normal;color:var(--ember)}
   .cap .m{font-family:"JetBrains Mono",monospace;font-size:28px;letter-spacing:.02em;color:var(--ink-2);margin-top:14px}
 
+  /* ---------- the counter: a real edit counter, on paper, top-right ---- */
+  .count{position:absolute;right:5.4%;top:3.4%;z-index:9;display:flex;align-items:baseline;
+    gap:10px;font-family:"JetBrains Mono",monospace;font-size:30px;letter-spacing:.10em;
+    color:var(--cream);opacity:0;padding:14px 20px 12px;background:rgba(9,10,13,.86);
+    border-left:4px solid var(--ember)}
+  .count .n{font-weight:600;font-size:34px;min-width:3.2ch;text-align:right}
+  .count .d{opacity:.72}
+
+  /* ---------- speed streaks: the film's own motion, not a graphic -------- */
+  #streaks{position:absolute;inset:0;z-index:5;pointer-events:none;opacity:0;
+    -webkit-mask-image:radial-gradient(70% 62% at 52% 50%,transparent 8%,#000 78%);
+            mask-image:radial-gradient(70% 62% at 52% 50%,transparent 8%,#000 78%)}
+  #streaks .s{position:absolute;left:0;width:100%;height:2px;background:var(--cream);opacity:.30}
+
+  /* ---------- the scroll strip: a timeline that actually scrolls -------- */
+  /* Cropped from the real capture: p6_tl.mp4 is 1920 wide, but its tracks
+     start at x=222 (the lane labels) in the 3840 master's 2x layout, so the
+     strip is offset -1110 px and reveals content the full-frame crop hid. */
+  .strip{position:absolute;left:0;width:1920px;height:400px;overflow:hidden;z-index:4;opacity:0}
+  .strip .rail{position:absolute;left:0;top:0;width:5760px;height:400px;will-change:transform}
+  .strip .cw{position:absolute;top:0;width:1110px;height:400px;overflow:hidden}
+  .strip .cw video{position:absolute;left:0;top:-150px;width:1920px;height:1080px;object-fit:cover}
+  .strip .edge{position:absolute;left:0;width:100%;height:2px;background:var(--ember);opacity:.9}
+  .strip .tag{position:absolute;left:34px;top:16px;font-family:"JetBrains Mono",monospace;
+    font-size:29px;letter-spacing:.18em;text-transform:uppercase;color:var(--ember)}
+  #strip1{top:664px;background:transparent}
+  #strip2{top:664px;background:transparent}
+
+  /* ---------- the flood: 900 stills of the film, in motion --------------- */
+  #flood{position:absolute;inset:0;z-index:3;opacity:0;visibility:hidden;overflow:hidden;
+    background:radial-gradient(120% 90% at 50% 40%,#1A0B06 0%,#0A0705 62%,#050505 100%)}
+  #flood .wf{position:absolute;left:-160px;top:-90px;width:2240px;height:1260px;
+    display:grid;grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(2,1fr);
+    gap:14px;will-change:transform}
+  #flood .wf .fr{overflow:hidden}
+  #flood .wf video{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover}
+  #flood .fr{background-size:cover;background-position:50% 50%;opacity:1;
+    box-shadow:0 0 0 1px rgba(255,255,255,.10)}
+  #flood .heat{position:absolute;inset:0;pointer-events:none;
+    background:radial-gradient(60% 54% at 50% 50%,rgba(255,68,21,.20) 0%,rgba(255,68,21,0) 72%)}
+
+  /* ---------- the last card: a composition with a camera ---------------- */
+  #C{background:var(--ember);overflow:hidden;opacity:0;visibility:hidden}
+  #C .camera{position:absolute;inset:0;will-change:transform}
+  #C .gridc{position:absolute;left:-10%;top:-12%;width:120%;height:124%;
+    background-image:repeating-linear-gradient(90deg,rgba(18,8,10,.16) 0 2px,transparent 2px 160px),
+                     repeating-linear-gradient(0deg,rgba(18,8,10,.16) 0 2px,transparent 2px 160px)}
+  #C .badge{position:absolute;left:8.2%;top:5.4%;z-index:2;
+    font-family:"JetBrains Mono",monospace;font-size:30px;letter-spacing:.20em;
+    text-transform:uppercase;color:#12080A;opacity:.86}
+  #C .rec{position:absolute;right:8.2%;top:5.4%;z-index:2;display:flex;align-items:center;gap:16px;
+    font-family:"JetBrains Mono",monospace;font-size:30px;letter-spacing:.14em;color:#12080A}
+  #C .rec i{width:18px;height:18px;border-radius:50%;background:#12080A;display:block}
+  #C .strip3{position:absolute;left:0;right:0;bottom:0;height:150px;z-index:1;
+    background:#12080A;opacity:.94}
+  #C .strip3 .rail{position:absolute;top:0;height:1080px;overflow:hidden;width:100%}
+
   /* world C — the card */
   #C{background:var(--ember)}
-  #C .word{position:absolute;left:0;top:612px;width:1920px;text-align:center;
+  #C .word{position:absolute;left:0;top:540px;width:1920px;text-align:center;
     font-weight:900;font-size:152px;line-height:1;letter-spacing:-.02em;color:#12080A;white-space:nowrap}
-  #C .cta{position:absolute;left:0;top:906px;width:1920px;text-align:center;
+  #C .cta{position:absolute;left:0;top:790px;width:1920px;text-align:center;
     font-family:"JetBrains Mono",monospace;font-size:50px;letter-spacing:.10em;color:#12080A;opacity:0}
-  #C .cclaim{position:absolute;left:0;top:150px;width:1920px;text-align:center;opacity:0}
+  #C .cclaim{position:absolute;left:0;top:96px;width:1920px;text-align:center;opacity:0}
   #C .cclaim .rule{height:8px;width:0;background:#12080A;margin:0 auto 34px}
   #C .cclaim .cl{font-weight:900;font-size:112px;line-height:1.10;letter-spacing:-.03em;color:#12080A}
   #C .cclaim .cl em{font-style:normal;color:#F7F6F3}
@@ -98,13 +165,18 @@
   <!-- ============ B: the real app, always there, never black ============ -->
   <div class="layer" id="B">
     <div class="stage" id="stage">
-      <video class="screen" id="v-rest"  src="footage/p1_rest.mp4"   muted playsinline preload="auto" data-start="0" data-duration="3.50"></video>
-      <video class="screen" id="v-play"  src="footage/p2_play.mp4"   muted playsinline preload="auto" data-start="2.04" data-duration="5.80"></video>
-      <video class="screen" id="v-scrub" src="footage/p3_scrub.mp4"  muted playsinline preload="auto" data-start="6.22" data-duration="15.40"></video>
-      <video class="screen" id="v-layer" src="footage/p4_layers.mp4" muted playsinline preload="auto" data-start="13.22" data-duration="6.00" data-media-start="0"></video>
-      <video class="screen" id="v-expo"  src="footage/p5_export.mp4" muted playsinline preload="auto" data-start="17.62" data-duration="9.20"></video>
-      <video class="screen plate" id="v-tl"   src="footage/p6_tl.mp4"   muted playsinline preload="auto" data-start="8.80" data-duration="12.0"></video>
-      <video class="screen plate" id="v-rend" src="footage/p7_export.mp4" muted playsinline preload="auto" data-start="17.90" data-duration="4.60"></video>
+      <video class="screen" id="v-rest"  src="footage/p1_rest.mp4"   muted playsinline preload="auto" data-start="0.00" data-duration="30.00"></video>
+      <video class="screen" id="v-play"  src="footage/p2_play.mp4"   muted playsinline preload="auto" data-start="0.00" data-duration="30.00"></video>
+      <video class="screen" id="v-scrub" src="footage/p3_scrub.mp4"  muted playsinline preload="auto" data-start="0.00" data-duration="30.00"></video>
+      <video class="screen" id="v-layer" src="footage/p4_layers.mp4" muted playsinline preload="auto" data-start="0.00" data-duration="30.00"></video>
+      <video class="screen" id="v-expo"  src="footage/p5_export.mp4" muted playsinline preload="auto" data-start="0.00" data-duration="30.00"></video>
+      <!-- the pointer is in the FOOTAGE's coordinate space, so it zooms with the app -->
+      <svg class="cursor" id="cur1" viewBox="0 0 26 30" xmlns="http://www.w3.org/2000/svg">
+        <path d="M2 1.6 L2 24.4 L8.1 18.9 L11.9 27.6 L16.2 25.7 L12.4 17.3 L20.6 17.3 Z"
+              fill="#fff" stroke="#0B0C0E" stroke-width="1.7" stroke-linejoin="round"/>
+      </svg>
+      <div class="ripple" id="rip1"></div>
+      <div class="ripple" id="rip2"></div>
     </div>
     <div class="vignette"></div>
 
@@ -140,32 +212,68 @@
       </div>
     </div>
 
-  <!-- ============ cursor 1 + its two dead clicks (the tension) ============ -->
-  <svg class="cursor" id="cur1" viewBox="0 0 26 30" xmlns="http://www.w3.org/2000/svg">
-    <path d="M2 1.6 L2 24.4 L8.1 18.9 L11.9 27.6 L16.2 25.7 L12.4 17.3 L20.6 17.3 Z"
-          fill="#fff" stroke="#0B0C0E" stroke-width="1.7" stroke-linejoin="round"/>
-  </svg>
-  <div class="ripple" id="rip1"></div>
-  <div class="ripple" id="rip2"></div>
 
-  <!-- ============ the cut's payoff: its own last card, full frame ============ -->
-  <div class="layer" id="A2">
-    <h1 class="big" id="a2l1" style="top:26%">THAT</h1>
-    <h1 class="big" id="a2l2" style="top:47%">SELLS</h1>
-    <div class="kick" id="a2kick">clipforge · export complete</div>
+  <!-- ============ the counter: the film counts its own cuts ============ -->
+  <div class="count" id="count"><span class="n" id="countN">000</span><span class="d">CUTS</span></div>
+
+  <!-- ============ speed: streaks, only when the camera is moving ============ -->
+  <div id="streaks"></div>
+
+  <!-- ============ the scroll strips: the timeline, moving ------------ -->
+  <div class="strip" id="strip1">
+    <div class="tag">the timeline · real tracks · real playhead</div>
+    <div class="rail" id="rail1">
+      <video id="sv1" src="footage/p6_tl.mp4" muted playsinline preload="auto"
+             data-start="8.60" data-duration="9.20"></video>
+      <div class="edge" style="top:0"></div>
+      <div class="edge" style="top:398px"></div>
+    </div>
+  </div>
+  <div class="strip" id="strip2">
+    <div class="tag">render queue · the same file</div>
+    <div class="rail" id="rail2">
+      <video id="sv2" src="footage/p6_tl.mp4" muted playsinline preload="auto"
+             data-start="17.62" data-duration="4.20"></video>
+      <div class="edge" style="top:0"></div>
+      <div class="edge" style="top:398px"></div>
+    </div>
   </div>
 
-  <!-- ============ A: the cut's world ============ -->
+  <!-- ============ the flood: the cut's own frames, in motion ============ -->
+  <!-- ============ the flood: four of the cut's own frames, moving ======== -->
+  <div class="layer" id="flood">
+    <div class="wf" id="wf">
+      <div class="fr"><video id="fv1" src="footage/p2_play.mp4" muted playsinline preload="auto" data-start="22.10" data-duration="7.90" data-media-start="0.40"></video></div>
+      <div class="fr"><video id="fv2" src="footage/p4_layers.mp4" muted playsinline preload="auto" data-start="22.10" data-duration="7.90" data-media-start="1.10"></video></div>
+      <div class="fr"><video id="fv3" src="footage/p5_export.mp4" muted playsinline preload="auto" data-start="22.10" data-duration="7.90" data-media-start="0.30"></video></div>
+      <div class="fr"><video id="fv4" src="footage/p6_tl.mp4" muted playsinline preload="auto" data-start="22.10" data-duration="7.90" data-media-start="1.80"></video></div>
+    </div>
+    <div class="heat"></div>
+  </div>
+
+  <!-- ============ the cut's payoff: the last frame of the film it made ==== -->
+  <div class="layer" id="A2">
+    <div class="a2plate">
+      <div class="a2k">clipforge · export complete</div>
+      <div class="a2n">frame <span id="a2n">900</span> / 900</div>
+    </div>
+  </div>
+
+  <!-- ============ A: a label over the real studio, nothing else ============ -->
   <div class="layer" id="A">
-    <div class="grid" id="gridA"></div>
-    <div class="kick" id="kickA">launch film / 01</div>
-    <div class="krule" id="kruleA"></div>
-    <h1 class="big" id="wordMAKE" style="top:33.5%" data-layout-allow-occlusion>MAKE</h1>
-    <div class="corner" id="cornerA">clipforge · one word</div>
+    <div class="corner" id="cornerA">hyperframes studio · clipforge open</div>
   </div>
 
   <!-- ============ C: the card — claim, mark, CTA, all on one ember field ============ -->
   <div class="layer" id="C">
+   <div class="camera" id="cardCam">
+    <div class="gridc" id="cardGrid"></div>
+    <div class="strip3"><div class="rail" id="rail3" data-layout-allow-overflow>
+      <video id="sv3" src="footage/p6_tl.mp4" muted playsinline preload="auto"
+             data-start="22.40" data-duration="7.60"></video>
+    </div></div>
+    <div class="badge">clipforge · 30.000 s · 1920 × 1080</div>
+    <div class="rec"><i></i><span>rec</span></div>
     <div class="cclaim">
       <div class="rule" id="claimRule"></div>
       <div class="cl" id="claim1">One word.</div>
@@ -173,132 +281,227 @@
     </div>
     <h1 class="word" id="wordCard" data-layout-allow-occlusion data-layout-allow-overlap>CLIPFORGE</h1>
     <div class="cta" id="cta">clipforge.studio</div>
+   </div>
   </div>
 
-  <audio id="bed" src="assets/audio/music2.wav" data-start="0" data-duration="30"></audio>
+  <audio id="bed" src="assets/audio/music3.wav" data-start="0" data-duration="30"></audio>
 </div>
     <script>
 /* ------------------------------------------------------------------ *
  *  One timeline, one registry. Everything is a transform tween on a   *
  *  seek-safe property: x / y / scale / opacity / clip-path.           *
  *  Footage is a <video>; the engine seeks it per frame.               *
+ *                                                                     *
+ *  v3 builds on one rule from `motion.md`: a camera is a body. It has *
+ *  mass, it keeps moving when the input stops, and it has to spend    *
+ *  speed it has stored. So the moves below are written with a fast    *
+ *  part and a long settle, and nothing cuts on a full reverse.        *
  * ------------------------------------------------------------------ */
 gsap.registerEase("out4", gsap.parseEase("power4.out"));
 const E_OUT = "power4.out";
 const E_IN  = "power3.in";
+const E_BRK = "expo.out";      /* a body arriving: most distance in the first third */
+const E_HEAVY = "power3.out";  /* a big body arriving: slower, reads as weight */
 
+/* the strips scroll by moving their rail; the source is a real <video> that the
+   capture path can seek (a clone of a <video> cannot be decoded per frame) */
+(function buildStreaks(){
+  const host = document.getElementById("streaks");
+  for (let i = 0; i < 13; i++){
+    const d = document.createElement("div");
+    d.className = "s";
+    d.style.top = (78 + i * 74) + "px";
+    d.style.opacity = (0.10 + (i % 4) * 0.06).toFixed(2);
+    host.appendChild(d);
+  }
+})();
+/* The counter reads the playhead, it does not tween a number. GSAP suppresses
+   onUpdate while a paused timeline is seeked — which is exactly how this frame
+   renders — so a proxy tween would sit at 000 for the whole film (it did, for
+   one build). Numbers below are the CUTS the film has made: 3 at the open,
+   11 by 2.4 s, 14 on the file, 38 into the montage, 86 on the queue, 98 with
+   the render, 100 on the cut. Interpolated straight off tl.time(). */
+const CUTS = [[0.00,0],[0.30,3],[2.10,11],[3.44,12],[6.62,14],[8.40,14],
+              [11.00,38],[13.42,38],[15.72,86],[18.86,86],[21.11,98],[21.33,100],[30.0,100]];
+function cutsAt(t){
+  for (let i = 1; i < CUTS.length; i++){
+    if (t <= CUTS[i][0]){
+      const [t0,v0] = CUTS[i-1], [t1,v1] = CUTS[i];
+      const k = t1 > t0 ? (t - t0) / (t1 - t0) : 1;
+      return Math.round(v0 + (v1 - v0) * Math.max(0, Math.min(1, k)));
+    }
+  }
+  return 100;
+}
 const tl = gsap.timeline({ paused: true });
 
-/* ---------------- 0.00 — A in: the cut is already moving ---------------- */
-tl.set("#A", { autoAlpha: 1, zIndex: 5 }, 0)
-  .set("#B", { autoAlpha: 1, zIndex: 1 }, 0)
-  .set("#C", { autoAlpha: 0, zIndex: 1 }, 0)
-  .set(["#cur1", "#rip1", "#rip2"], { autoAlpha: 0 }, 0)
-  .set(["#cap1", "#cap2", "#co1", "#co2", "#co3"], { autoAlpha: 0 }, 0)
-  .set(["#v-play", "#v-scrub", "#v-layer", "#v-expo", "#v-tl", "#v-rend"], { autoAlpha: 0 }, 0)
-  .set("#v-rest", { autoAlpha: 1 }, 0);
+function writeCount(){
+  const el = document.getElementById("countN");
+  if (el) el.textContent = String(cutsAt(tl.time())).padStart(3, "0");
+}
+gsap.ticker.add(writeCount);
 
-/* the word: enters from the right, lands at 0.62 and is dead still after */
-tl.fromTo("#wordMAKE", { x: 150, autoAlpha: 0 }, { x: 0, autoAlpha: 1, duration: 0.62, ease: E_OUT }, 0.00)
-  .fromTo("#kruleA", { width: 0 }, { width: 430, duration: 0.34, ease: "power2.out" }, 0.46)
-  .fromTo("#kickA", { autoAlpha: 0, y: 14 }, { autoAlpha: 1, y: 0, duration: 0.42, ease: E_OUT }, 0.34)
-  .fromTo("#cornerA", { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.4 }, 0.62)
-  .fromTo("#gridA", { autoAlpha: 0, x: 40 }, { autoAlpha: 1, x: 0, duration: 0.7, ease: E_OUT }, 0.2);
+tl.set("#count", { autoAlpha: 0 }, 0)
+  .set(["#cur1", "rip1", "rip2"], { autoAlpha: 0 }, 0)
+  .set(["#cap1", "cap2", "co1", "co2", "co3"], { autoAlpha: 0 }, 0)
+  .set(["#v-play", "v-scrub", "v-layer", "v-expo"], { autoAlpha: 0 }, 0)
+  .set(["#v-rest"], { autoAlpha: 1 }, 0)
+  .set(["#strip1", "strip2", "flood", "streaks", "#A2"], { autoAlpha: 0 }, 0)
+  .set(["#wordCard"], { autoAlpha: 0 }, 0)
+  .set("#count", { autoAlpha: 0.92 }, 1.10);
 
-/* ---------------- 2.00 — A → B: the word becomes the app ---------------- */
-tl.to("#A", { scale: 0.86, autoAlpha: 0, duration: 0.52, ease: E_IN, transformOrigin: "50% 50%" }, 2.00)
-  .fromTo("#B", { scale: 1.075 }, { scale: 1, duration: 0.72, ease: E_OUT, transformOrigin: "50% 46%" }, 2.02)
-  .fromTo("#v-play", { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.02 }, 2.04);
+/* ---------------- 0.00–4.20 — THE HOOK -------------------------------- *
+ * t=0 is not a logo and not a title card: it is a film already running, with *
+ * the camera inside the studio's preview. Over four seconds the camera pulls *
+ * back and the whole machine reveals itself around the shot — the timeline   *
+ * below, the inspector to the right. Then a hand clicks the studio's own     *
+ * Play button, twice, and nothing happens. A film about a tool opens on the  *
+ * tool failing. That is the hook.                                           */
+tl.fromTo("#v-rest", { scale: 1.58, x: 62, y: 470 },
+    { scale: 1.0, x: 0, y: 0, duration: 1.60, ease: "power3.out", transformOrigin: "50% 50%" }, 0.00)
+  .fromTo("#cornerA", { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.40 }, 1.44)
+  .to("#cornerA", { autoAlpha: 0, duration: 0.24 }, 2.62)
+  .fromTo("#cap1", { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.26 }, 2.26)
+  .to("#cap1", { autoAlpha: 0, duration: 0.24 }, 5.96)
 
-/* ---------------- 3.00–6.20 — TENSION: click, click, nothing changes ---------------- */
-tl.set("#cur1", { autoAlpha: 1 }, 2.70)
-  .fromTo("#cur1", { x: 1590, y: 980, scale: 1 },
-    { x: 505, y: 723, duration: 0.72, ease: E_OUT }, 2.72)
-  .to("#cur1", { scale: 1.0, duration: 0.01 }, 3.44)
-  .to("#cur1", { scale: 0.82, duration: 0.08, ease: "power2.out" }, 3.40)
-  .to("#cur1", { scale: 1, duration: 0.14, ease: "power2.out" }, 3.48)
-  .fromTo("#rip1", { autoAlpha: 0.95, width: 0, height: 0, x: 495, y: 713 },
-    { autoAlpha: 0, width: 78, height: 78, x: 456, y: 674, duration: 0.50, ease: "power2.out" }, 3.44)
-  .fromTo("#cur1", { x: 505, y: 723 }, { x: 548, y: 733, duration: 0.54, ease: "power2.inOut" }, 3.62)
-  .to("#cur1", { scale: 0.82, duration: 0.08, ease: "power2.out" }, 4.14)
-  .to("#cur1", { scale: 1, duration: 0.14, ease: "power2.out" }, 4.22)
-  .fromTo("#rip2", { autoAlpha: 0.85, width: 0, height: 0, x: 538, y: 723 },
-    { autoAlpha: 0, width: 66, height: 66, x: 505, y: 690, duration: 0.46, ease: "power2.out" }, 4.18)
-  /* the cursor stops. the cut does not move. that is the beat. */
-  .to("#cur1", { x: 560, y: 745, duration: 2.0, ease: "power1.inOut" }, 4.62)
-  .fromTo("#cap1", { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.4 }, 4.90)
-  .to("#cap1", { autoAlpha: 0, duration: 0.30 }, 8.44)
-  .fromTo("#cur1", { autoAlpha: 1 }, { autoAlpha: 0, duration: 0.34 }, 6.30);
+/* the count rides from the first frame: 5 cuts already made */
+tl.set("#count", { autoAlpha: 0.94 }, 0.00);
 
-/* ---------------- 6.20–8.60 — REVEAL: the layers panel, the film names itself ---------------- */
-tl.fromTo("#B", { x: 0 }, { x: -120, duration: 0.72, ease: E_OUT }, 6.20)
-  .fromTo("#v-layer", { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.02 }, 6.22)
-  .fromTo("#co1", { autoAlpha: 0, y: 26, scale: 0.96 }, { autoAlpha: 1, y: 0, scale: 1, duration: 0.44, ease: E_OUT }, 6.30)
-  .fromTo("#co2", { autoAlpha: 0, y: 26, scale: 0.96 }, { autoAlpha: 1, y: 0, scale: 1, duration: 0.44, ease: E_OUT }, 6.74)
+/* ---------------- 3.80–6.40 — THE DEAD BUTTON ------------------------- *
+ * Two clicks on the studio's own Play. The first is a click; the second is    *
+ * the same gesture with its life taken out, pitched down, and it lands late.  *
+ * The preview does not move. Two taps, four seconds, one promise: if you      *
+ * build a film like this, you are going to lose a night to a button.          */
+tl.fromTo("#B", { scale: 1.0, y: 0 }, { scale: 1.0, y: 0, duration: 0.02 }, 4.15)
+  .set("#cur1", { autoAlpha: 1 }, 4.42)
+  .fromTo("#cur1", { x: 1500, y: 1010, scale: 1 },
+    { x: 824, y: 872, duration: 0.60, ease: E_BRK }, 4.44)
+  .to("#cur1", { scale: 0.80, duration: 0.07, ease: "power2.out" }, 5.04)
+  .to("#cur1", { scale: 1, duration: 0.16, ease: "power2.out" }, 5.11)
+  .fromTo("#rip1", { autoAlpha: 0.95, width: 0, height: 0, x: 814, y: 862 },
+    { autoAlpha: 0, width: 82, height: 82, x: 773, y: 821, duration: 0.46, ease: "power2.out" }, 5.08)
+  .to("#cur1", { x: 845, y: 874, duration: 0.40, ease: "power2.inOut" }, 5.26)
+  .to("#cur1", { scale: 0.80, duration: 0.07, ease: "power2.out" }, 5.70)
+  .to("#cur1", { scale: 1, duration: 0.16, ease: "power2.out" }, 5.77)
+  .fromTo("#rip2", { autoAlpha: 0.85, width: 0, height: 0, x: 835, y: 864 },
+    { autoAlpha: 0, width: 70, height: 70, x: 800, y: 829, duration: 0.42, ease: "power2.out" }, 5.74)
+  /* the hand gives up and leaves frame: a small physical truth */
+  .to("#cur1", { x: 1420, y: 1010, duration: 1.10, ease: "power1.inOut" }, 6.02)
+  .to("#cur1", { autoAlpha: 0, duration: 0.22 }, 7.02)
+  /* the second caption is dead time now: cut1 has already spoken */
+
+/* ---------------- 6.22 — THE CUT IS A FILE --------------------------- *
+ * camera drifts hard left; the layers panel arrives with mass.            */
+tl.fromTo("#B", { x: 0 }, { x: -130, duration: 0.62, ease: E_HEAVY }, 6.24)
+  .fromTo("#v-layer", { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.02 }, 6.24)
+  .fromTo("#co1", { autoAlpha: 0, y: 30, scale: 0.95 },
+    { autoAlpha: 1, y: 0, scale: 1, duration: 0.42, ease: E_BRK }, 6.34)
+  .to("#co1", { autoAlpha: 0, duration: 0.24 }, 8.06)
+
   .to("#B .vignette", { autoAlpha: 0.55, duration: 0.6 }, 7.40)
-  .to(["#co1", "#co2"], { autoAlpha: 0, duration: 0.30 }, 8.24);
+  .to("#co2", { autoAlpha: 0, duration: 0 }, 0);
 
-/* ---------------- 8.60–13.20 — PROOF A: the app plays its own cut ---------------- */
-tl.fromTo("#B", { x: -120, scale: 1 }, { x: 0, scale: 1.30, duration: 0.64, ease: E_OUT, transformOrigin: "50% 42%" }, 8.60)
-  /* the timeline at a true 2x: real tracks, real playhead, real fx badge */
-  .fromTo("#v-tl", { autoAlpha: 0, clipPath: "inset(0% 0% 0% 0%)" },
-    { autoAlpha: 1, duration: 0.02 }, 8.86)
-  .fromTo(".plate", { y: 120 }, { y: 0, duration: 0.52, ease: E_OUT }, 8.86)
-  .to(".plate", { autoAlpha: 0, duration: 0.28, ease: "power2.in" }, 12.32)
-  .fromTo("#cap2", { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.4 }, 8.72)
-  .fromTo("#v-scrub", { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.02 }, 8.62)
-  /* a second, deliberate camera push on the playhead as the cut runs */
-  .fromTo("#B", { scale: 1.30 }, { scale: 1.72, duration: 0.66, ease: "power2.inOut" }, 10.60)
-  .fromTo("#B", { x: 0 }, { x: -268, y: 176, duration: 0.66, ease: "power2.inOut" }, 10.60)
-  .to("#B", { scale: 1.44, x: -120, y: 92, duration: 0.9, ease: "power2.inOut" }, 11.30)
-  .to("#B .vignette", { autoAlpha: 0.75, duration: 0.5 }, 11.20)
-  .to("#cap2", { autoAlpha: 0, duration: 0.34 }, 12.46);
-
-/* ---------------- 13.20–17.60 — PROOF B: cut.html, the real file ---------------- */
-tl.to("#B", { scale: 1.0, x: 0, y: 0, duration: 0.62, ease: E_OUT }, 13.20)
-  .fromTo("#v-layer", { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.02 }, 13.22)
-  .fromTo("#co2", { autoAlpha: 0, y: 24 }, { autoAlpha: 1, y: 0, duration: 0.42, ease: E_OUT }, 13.60)
+/* ---------------- 8.40–12.10 — PROOF: THE TIMELINE MOVES ------------- *
+ * Two real moves in one beat: an object-become-world (the plate the cut    *
+ * lands on becomes the strip we live inside) and a scroll that drags.     *
+ * The strip's rail travels 1580 px, the camera travels the other way:     *
+ * 3 px of rail for every 1 px of frame — a parallax with actual speed.    */
+tl.fromTo("#B", { scale: 1.0, x: -130 },
+    { scale: 1.12, x: -60, duration: 0.90, ease: E_HEAVY, transformOrigin: "50% 58%" }, 8.40)
+  .fromTo("#strip1", { autoAlpha: 0, y: 120, scale: 0.96 },
+    { autoAlpha: 1, y: 0, scale: 1, duration: 0.46, ease: E_BRK }, 8.42)
+  .fromTo("#strip1 .tag", { autoAlpha: 0, x: -18 },
+    { autoAlpha: 1, x: 0, duration: 0.36, ease: E_OUT }, 8.66)
+  .fromTo("#rail1", { x: -520 }, { x: -150, duration: 1.60, ease: "power1.out" }, 8.90)
+  .to("#rail1", { x: -1520, duration: 2.30, ease: "power1.in" }, 10.50)
+  .to("#B", { scale: 1.24, x: -10, y: -26, duration: 2.30, ease: "power1.in" }, 10.50)
+  .fromTo("#cap2", { autoAlpha: 0, y: 18 }, { autoAlpha: 1, y: 0, duration: 0.32, ease: E_OUT }, 10.62)
+  .to("#cap2", { autoAlpha: 0, duration: 0.24 }, 12.36)
+  .fromTo("#streaks", { autoAlpha: 0 }, { autoAlpha: 0.5, duration: 0.5 }, 10.48)
+  .to("#streaks", { autoAlpha: 0, duration: 0.28 }, 12.42)
+  .to(["#strip1"], { autoAlpha: 0, duration: 0.26 }, 12.52)
+  .fromTo("#B", { scale: 1.24, y: -26 }, { scale: 1.0, y: 0, x: -40, duration: 0.60, ease: E_BRK, transformOrigin: "50% 54%" }, 12.50);
+tl.fromTo("#v-layer", { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.02 }, 12.72)
+  .fromTo("#B", { opacity: 1 }, { opacity: 1, duration: 0.01 }, 12.72)
+  .fromTo("#v-scrub", { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.02 }, 12.72)
+  .to("#B", { x: 0, scale: 1.0, duration: 0.02 }, 13.10)
+  .fromTo("#co2", { autoAlpha: 0, y: 26 },
+    { autoAlpha: 1, y: 0, duration: 0.40, ease: E_BRK }, 13.30)
   .to("#B .vignette", { autoAlpha: 0.30, duration: 0.5 }, 13.60)
-  .to("#co2", { autoAlpha: 0, duration: 0.28 }, 16.86)
-  .to("#B", { scale: 1.06, duration: 0.6, ease: "power2.inOut" }, 16.90);
+  .to("#co2", { autoAlpha: 0, duration: 0.26 }, 16.36)
+  .to("#B", { scale: 1.07, duration: 0.6, ease: "power2.inOut" }, 16.42);
+/* ---------------- 17.60–21.20 — THE RENDER QUEUE, AND THE PRICE ------- */
+tl.fromTo("#v-expo", { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.02 }, 17.64)
+  .fromTo("#B", { scale: 1.07 }, { scale: 1.34, x: -120, duration: 1.0, ease: E_HEAVY, transformOrigin: "58% 38%" }, 17.64)
+  .fromTo("#co3", { autoAlpha: 0, y: 26, scale: 0.97 },
+    { autoAlpha: 1, y: 0, scale: 1, duration: 0.42, ease: E_BRK }, 18.10)
+  .to("#co3", { autoAlpha: 0, duration: 0.26 }, 20.60)
+  /* the price of the cut: the camera pulls back off the queue while the    *
+   * counter runs 86 -> 98. A slow exhale, not a move.                      */
+  .to("#B", { scale: 1.16, x: -40, duration: 1.70, ease: "power2.inOut" }, 19.50)
+  .fromTo("#strip2", { autoAlpha: 0, y: 90 }, { autoAlpha: 1, y: 0, duration: 0.40, ease: E_BRK }, 17.90)
+  .fromTo("#rail2", { x: -260 }, { x: -1160, duration: 3.20, ease: "none" }, 17.94)
+  .to("#strip2", { autoAlpha: 0, duration: 0.22 }, 21.10);
 
-/* ---------------- 17.60–22.40 — PROOF C: export, and the count ---------------- */
-tl.fromTo("#v-expo", { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.02 }, 17.62)
-  .fromTo("#v-rend", { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.02 }, 17.92)
-  .fromTo("#v-rend", { y: 90, scale: 0.985 }, { y: 0, scale: 1, duration: 0.56, ease: E_OUT }, 17.92)
-  .to("#v-rend", { autoAlpha: 0, duration: 0.30, ease: "power2.in" }, 21.30)
-  .fromTo("#B", { scale: 1.06 }, { scale: 1.44, x: -178, duration: 0.66, ease: E_OUT, transformOrigin: "62% 40%" }, 17.62)
-  .fromTo("#co3", { autoAlpha: 0, y: 24, scale: 0.97 }, { autoAlpha: 1, y: 0, scale: 1, duration: 0.42, ease: E_OUT }, 18.06)
-  .to("#co3", { autoAlpha: 0, duration: 0.28 }, 21.30)
-  .to("#B", { scale: 1.12, x: 0, duration: 1.4, ease: "power1.inOut" }, 21.0);
+/* ---------------- 21.20–22.20 — THE COUNT DOWN TO 100 ---------------- *
+ * Everything has stopped. The camera has stopped. The sound has stopped.  *
+ * The counter is the only thing on screen that is still moving. That is   *
+ * the most powerful frame in a film: the one where you notice the clock.  */
+tl.to("#B", { duration: 0.01 }, 21.20);
 
-/* ---------------- 22.40–25.30 — PAYOFF: the flood, the mark ---------------- */
-/* 20.70 the render lands: the cut's own last card, full frame, held still */
-tl.set("#A2", { zIndex: 7, autoAlpha: 1, y: 0 }, 20.66)
-  .fromTo("#a2l1", { y: 46, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.46, ease: E_OUT }, 20.70)
-  .fromTo("#a2l2", { y: 46, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.46, ease: E_OUT }, 20.94)
-  .fromTo("#a2kick", { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.36 }, 21.20)
-  .to(["#a2l1", "#a2l2", "#a2kick"], { autoAlpha: 0, duration: 0.22, ease: "power2.in" }, 22.20);
+/* ---------------- 22.20–25.72 — PAYOFF: THE FRAMES REACH THE FRAME ---- *
+ * A hundred cuts is an abstraction. Four of them are not: the app preview,   *
+ * the layers, the export queue, the timeline, all four at once, each still   *
+ * running, each pushed past the lens on the hit and held.                     */
+tl.set("#flood", { autoAlpha: 1, zIndex: 7 }, 22.20)
+  .fromTo("#flood .wf", { scale: 1.62, x: 190, y: 96, rotation: -2.2 },
+    { scale: 1.0, x: 0, y: 0, rotation: 0, duration: 0.94, ease: E_BRK,
+      transformOrigin: "50% 50%" }, 22.20)
+  .fromTo("#flood .fr", { autoAlpha: 0, y: 60 },
+    { autoAlpha: 1, y: 0, duration: 0.28, ease: E_OUT, stagger: 0.06 }, 22.22)
+  .to("#flood .wf", { scale: 1.09, x: -46, y: -18, rotation: 0.9,
+    duration: 1.30, ease: "power2.inOut" }, 23.20)
+  .to("#flood .wf", { scale: 1.30, rotation: -1.4, duration: 1.10, ease: "power2.in" }, 24.68)
+  .to("#flood", { autoAlpha: 0, duration: 0.44, ease: "power2.in" }, 25.50)
+  .fromTo("#streaks", { autoAlpha: 0 }, { autoAlpha: 0.60, duration: 0.28 }, 22.22)
+  .to("#streaks", { autoAlpha: 0, duration: 0.62 }, 23.04)
+  /* the counter hits 100 and the app keeps the frame: this is the cut, alive */
+  .to("#A2", { autoAlpha: 1, duration: 0.30 }, 23.30)
+  .to("#A2", { autoAlpha: 0, duration: 0.26, ease: "power2.in" }, 25.30)
+  .to("#B", { scale: 1.02, duration: 1.60, ease: "power1.inOut" }, 23.40);
 
-tl.set("#C", { zIndex: 8, autoAlpha: 1 }, 22.38)
+/* the last frame of the cut, held under the label, then handed to the card */
+tl.set("#A2", { zIndex: 8 }, 23.30)
+  .to("#B", { y: -8, duration: 2.30, ease: "power1.inOut" }, 23.40);
+
+/* ---------------- 25.30–30.00 — THE CARD, WITH A CAMERA -------------- *
+ * The card is not a still. It opens on a tilt that settles, its grid is a *
+ * parallax floor, the mark lands with weight, and the type gets one last  *
+ * breath so the final two seconds are not a freeze.                       */
+tl.set("#C", { zIndex: 9, autoAlpha: 1 }, 25.72)
   .fromTo("#C", { clipPath: "inset(100% 0% 0% 0%)" },
-    { clipPath: "inset(0% 0% 0% 0%)", duration: 0.44, ease: "power4.inOut" }, 22.40)
-  .set("#B", { autoAlpha: 0 }, 22.86)
-  .fromTo("#wordCard", { scale: 1.16, autoAlpha: 0 }, { scale: 1, autoAlpha: 1, duration: 0.62, ease: E_OUT }, 22.56);
-
-/* ---------------- 25.30 — the claim joins the card (nothing covers anything) ---------------- */
-tl.fromTo("#C .cclaim", { autoAlpha: 0, y: 22 }, { autoAlpha: 0.0, duration: 0.01 }, 25.28)
-  .to("#C .cclaim", { autoAlpha: 1, y: 0, duration: 0.42, ease: E_OUT }, 25.30)
-  .fromTo("#claimRule", { width: 0 }, { width: 300, duration: 0.40, ease: E_OUT }, 25.38)
-  .fromTo("#claim1", { autoAlpha: 0, y: 18 }, { autoAlpha: 1, y: 0, duration: 0.40, ease: E_OUT }, 25.46)
-  .fromTo("#claim2", { autoAlpha: 0, y: 18 }, { autoAlpha: 1, y: 0, duration: 0.40, ease: E_OUT }, 26.06)
-  /* the CTA is the last thing that arrives, and it stays */
-  .fromTo("#cta", { autoAlpha: 0, y: 20 }, { autoAlpha: 1, y: 0, duration: 0.46, ease: E_OUT }, 26.52)
-  .to("#C .word", { y: 0, duration: 0.01 }, 26.00);
-
-/* ---------------- the registry ---------------- */
+    { clipPath: "inset(0% 0% 0% 0%)", duration: 0.46, ease: "power4.inOut" }, 25.72)
+  .set("#B", { autoAlpha: 0 }, 26.18)
+  .fromTo("#cardCam", { scale: 1.16, rotation: 1.1, x: 40 },
+    { scale: 1.0, rotation: 0, x: 0, duration: 1.30, ease: E_BRK, transformOrigin: "50% 58%" }, 25.74)
+  .fromTo("#cardGrid", { x: -120, y: -60 },
+    { x: 40, y: 20, duration: 4.4, ease: "power1.out" }, 25.74)
+  .fromTo("#wordCard", { scale: 1.30, autoAlpha: 0 },
+    { scale: 1, autoAlpha: 1, duration: 0.52, ease: E_BRK }, 26.02)
+  .fromTo("#rail3", { x: -300 }, { x: -1180, duration: 4.2, ease: "none" }, 26.10)
+  .fromTo("#C .rec", { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.30 }, 26.30)
+  .to("#C .rec i", { autoAlpha: 0.25, duration: 0.50, repeat: 5, yoyo: true, ease: "sine.inOut" }, 26.50)
+  .fromTo("#C .cclaim", { autoAlpha: 0, y: 26 },
+    { autoAlpha: 1, y: 0, duration: 0.44, ease: E_BRK }, 27.10)
+  .fromTo("#claimRule", { width: 0 }, { width: 300, duration: 0.40, ease: E_OUT }, 27.18)
+  .fromTo("#claim1", { autoAlpha: 0, y: 18 }, { autoAlpha: 1, y: 0, duration: 0.38, ease: E_OUT }, 27.26)
+  .fromTo("#claim2", { autoAlpha: 0, y: 18 }, { autoAlpha: 1, y: 0, duration: 0.38, ease: E_OUT }, 27.72)
+  .fromTo("#cta", { autoAlpha: 0, y: 22 }, { autoAlpha: 1, y: 0, duration: 0.44, ease: E_BRK }, 28.20)
+  .to("#cardCam", { scale: 1.045, duration: 1.80, ease: "none" }, 28.20)
+  .to("#C .word", { y: 0, duration: 0.01 }, 28.20);
 window.__timelines = window.__timelines || {};
 window.__timelines["main"] = tl;
+writeCount();
     </script>
   </body>
 </html>

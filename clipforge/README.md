@@ -1,11 +1,16 @@
 # Clipforge — two films, and the one that ships
 
-**`renders/clipforge-app-is-the-film.mp4`** is the deliverable.
+**`renders/clipforge-app-is-the-film-v3.mp4`** is the deliverable.
 
 ```
-30.000 s · 1920×1080 · 30 fps · 900 frames · 5.3 MB
--16.9 LUFS · -1.9 dBTP · hyperframes check: ok (0 errors) · gate 9/9 PASS
+30.000 s · 1920×1080 · 30 fps · 900 frames · 13.5 MB
+-17.0 LUFS · -1.9 dBTP · hyperframes check: ok (0 errors) · gate 9/9 PASS
 ```
+
+v3 is a rewrite, not a revision: the score is a real sample library (Pixabay
+SFX in `assets/sfx/`) played over an arrangement that rides its own fader, the
+camera never stops moving, and the opening is a hook — a film already running
+inside the studio's preview, which pulls back to reveal the machine around it.
 
 One file produces it — `index.html`, rendered by `hyperframes render`. There is
 no second renderer. The subject is the **running HyperFrames Studio**, screen-
@@ -20,7 +25,9 @@ gates is `docs/PLAN.md`.
 index.html                 the whole film: three worlds, one flat composition
 footage/p1..p5.mp4         the studio, filmed (3840x2160 -> 1080p)
 footage/p6_tl, p7_export   true 2x inserts cut from the 4K master (see ROUTE §7)
-audio2.py                  the 30 s score: 120 BPM, hits on visible causes
+audio3.py                  the v3 score: real samples, a fader-ridden bed,
+                           silence at 21.2 s, one master hit at 22.2 s
+assets/sfx/                10 real recordings (Pixabay, credited in CREDITS.md)
 tools/gate.py              the assertions `check` cannot make (cursor on screen,
                            no dead frames, loudness, onsets on the grid)
 renders/clipforge-app-is-the-film.mp4
@@ -30,17 +37,18 @@ renders/clipforge-app-is-the-film.mp4
 
 | t | beat |
 | --- | --- |
-| 0.0 | the cut's own card, `MAKE`, already moving, with real motion blur |
-| 2.4 | the cut becomes the app: the real Studio, full frame |
-| 2.7 | **tension** — the pointer clicks a timeline clip. Twice. The cut does not change. |
-| 6.3 | the app names itself: `1920 × 1080`, `cut · editor · outro · pointer` |
-| 8.6 | the app plays its own cut; camera punches to 1.72× on the playhead |
-| 13.2 | `cut.html` selected; the layers panel fills with the real layer rows |
-| 17.6 | EXPORT → `MP4 · H.264` → the queue reads `Rendering…` |
-| 20.7 | the cut's own payoff card: `THAT SELLS` |
-| 22.4 | the ember flood; `CLIPFORGE` |
-| 25.3 | `One word.` / `A whole film.` rise onto the card |
-| 26.5 | `clipforge.studio`, performed, held to the last frame |
+| 0.0 | **hook** — the camera is inside the Studio's preview, on a cut already playing; the counter reads `002 CUTS` |
+| 1.6 | the camera pulls back: timeline, inspector, the whole machine around the shot |
+| 4.2 | **tension** — the pointer clicks the Studio's own Play. Twice. The preview does not move. |
+| 6.2 | `1920 × 1080` — the cut is a file, and the file is open |
+| 8.4 | the timeline strip **scrolls** under the camera; the counter runs |
+| 12.7 | `cut.html`; the layers panel fills with the real layer rows |
+| 17.6 | EXPORT → `MP4 · H.264`, the queue reads `Rendering…`; camera exhales |
+| 21.2 | **silence** — the score stops dead, 1.1 s of nothing |
+| 22.2 | the master hit: four of the film's own screens, in motion, `100 CUTS` |
+| 25.7 | the ember card; a camera settles, the mark lands with weight |
+| 27.1 | `One word.` / `A whole film.` rise onto the card |
+| 28.2 | `clipforge.studio`, performed, held to the last frame |
 
 ---
 
