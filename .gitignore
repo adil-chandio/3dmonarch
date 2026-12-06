@@ -5,3 +5,5 @@ __pycache__/
 .hyperframes/
 .hyperframes/cache/
 .hyperframes/artifacts/
+renders/v2raw.mp4
+audio_v1.py.bak
