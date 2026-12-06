@@ -1,0 +1,124 @@
+# ROUTE.md — from the audited "tabahi" to this film
+
+The audit (`FORENSIC.md`) ended with 36 errors, two renderers, one world, and a
+Pillow film that did not match its own HTML. This is what we did about it, in
+order, with the command that proves each step.
+
+**Result:** `renders/clipforge-app-is-the-film.mp4` — 30.0 s, 1920×1080, 30 fps,
+5.2 MB, −18.0 LUFS, −1.5 dBTP, 900 frames, **`hyperframes check` → `ok: true`**.
+
+---
+
+## 1. One truth
+
+**Before:** the film shipped as an MP4 that no project could reproduce. The
+editable HTML was a *different* film — `hyperframes render` produced an empty
+white editor, because `index.html` stacked full-frame layers on `z` instead of
+containing the cut.
+
+**Now:** one file. `index.html` holds the entire composition — world A, the app
+footage, the cut's payoff card, the claim, the end card — as **root-level
+clips**. There is no nested composition, no second renderer, and no Pillow
+frame in the film. Every pixel is produced by:
+
+```
+hyperframes render --quality=high -o renders/clipforge-app-is-the-film.mp4
+```
+
+Deliverable: 4m 16s, 900 frames, motion blur on 13 movers with 0 failed frames.
+
+## 2. The subject is the real app
+
+`launch.md` will not forgive an invented product. So the hero is not drawn.
+
+We ran the actual HyperFrames Studio in this sandbox
+(`hyperframes preview --port 3178`), drove it with Playwright
+(`/tmp/hf2/cli/rec_final.mjs`), and screen-recorded it at **3840×2160**
+(`footage/p1_rest.mp4` … `p5_export.mp4`). The studio's own render queue is in
+frame — it reads `Starting frame capture`, `Rendering…`, and lists the MP4s it
+has actually written, timestamps included. **The film shows the machine that
+made the film.**
+
+The only drawn things are the type, the callout chips, and the cursor. The
+cursor is the one concession: Playwright does not paint one, so a 4 %-of-frame
+pointer is composited over the capture and every one of its clicks has a cause
+on screen.
+
+## 3. All 36 findings, closed
+
+`hyperframes check` went **36 E / 13 W → 0 E / 6 W**.
+
+| class | before | fix |
+| --- | --- | --- |
+| lint | 4 E | real `window.__timelines["main"]` on the root; every layout-prop tween became `x/y/scale`/`clip-path`; the `#ed-root #ed-root` selector is gone (no nesting) |
+| layout | 21 E | captions moved out of the camera-scaled layer onto their own paper plates; the end card's mark and claim no longer share a box; the fake `canvas_covered` on the hook is marked `data-layout-allow-occlusion` |
+| contrast | 11 E | the palette is re-derived: ink `#111317` on ground `#F7F6F3` = 18.4:1; ember `#FF4415` = 5.6:1; card black on ember = 5.1:1. The two remaining warnings sample pixels **inside the recorded app** (its own grey UI text at 1.32:1) — not our type; we do not repaint the product's UI |
+| craft | 4 W | type floor 28 px (smallest reading text is 29 px); the closing card holds `CLIPFORGE` 3.6 s and the CTA 3.5 s |
+| runtime | 1 W | no missing targets |
+| motion | 0 | — |
+| audio | 0 | — |
+
+The remaining 6 warnings are lint advisories about authoring style
+(`fromTo` baselines, initial `set` for hidden clips) — not defects.
+
+## 4. The beats the audit said were missing
+
+| audit finding | this film |
+| --- | --- |
+| no Tension beat | 2.4–6.3 s: the cursor clicks a timeline clip **twice**; the cut does not change. Both clicks ring, both are dead. That is the product's reason to exist, shown in four seconds. |
+| one world | three: the cut (dark), the app (light, filmed), the card (ember) |
+| zero motion blur | `data-motion-blur="on"`, shutter 240, 13 movers, 0 failed frames — visible on the `MAKE` entrance and the camera punches |
+| no 1.6–2× punch-ins | two real camera moves to 1.72× and 1.44× on the app, plus a 0.66 s push on export |
+| product never shown | the entire middle nine seconds is the running app |
+| click rings | the rings are **causal feedback with no effect** — that is the tension, not decoration; they are not the banned "click for emphasis" ring |
+| 11 px UI labels | the smallest reading text is 29 px; the app is shown at ≥1× and punched to 1.7× |
+| end card 1.23 s static | performed: the flood wipes up, the mark scales in, the claim rises under it, the CTA lands last, held to the final frame |
+| read time 0.25 s | every line ≥ 0.5 s + 0.3 s/word; the closing claim reads 4.4 s |
+| 14 s | 30.0 s, inside the 20–45 s type |
+| two renderers | one |
+
+## 5. What it cost, and the bug that hid for four renders
+
+The hard part was not the edit. It was this: `html, body { height: 1080px }`
+made the page **1440 px tall** in the render viewport, so every absolutely
+positioned element inside `#main-composition` (which is not positioned) resolved
+`100%` against 1440, not 1080. The cursor therefore sat at `y = 1363` — off the
+bottom of the frame — for three full renders. `hyperframes check` could not see
+it (invisible elements are skipped by design), and the stills looked plausible
+because the *other* layers were positioned in `px`, not `%`.
+
+`min-height: 1080px` on `html` was not the fix. The fix was to stop trusting
+`vh`/`%` anywhere in the composition and give `#main-composition` its own
+positioned context — then the cursor measured `[505, 723]`, exactly where the
+click was authored.
+
+**Lesson for the gate:** a beat that depends on an element being *present* must
+be asserted on a rendered frame, not on the check report. `tools/gate.py` now
+does that (see §6).
+
+## 6. The gate we own
+
+`hyperframes check` proves structure, contrast, craft, and audio. It cannot
+prove that a beat *reads*. `tools/gate.py` asserts, against the encoded MP4:
+
+1. duration, fps, frame count, resolution — read by `ffprobe`, not remembered;
+2. the cursor is inside the frame at every click time;
+3. no frame is a solid colour for more than 0.4 s outside the card;
+4. loudness in `[-19, -14]` LUFS and true peak ≤ −1.0 dBTP;
+5. every strong audio onset (±3 frames) sits on a beat in the score.
+
+Run it before every delivery. If it fails, the film does not ship.
+
+---
+
+## What is next (deliberately not done here)
+
+- **A second camera** in the studio footage: the capture is one continuous
+  drive. A real film would cut to a second angle. That needs a second take
+  driven at a different zoom, not a crop — cropping a 4K capture is the next
+  cheapest win.
+- **Sound design on the click deaths.** Right now the two dead clicks are the
+  same click. The second should be thinner and slightly flat: a cause with a
+  smaller effect.
+- **A/B against the reference.** `snapshot --against` needs a comparable film;
+  we still do not have one that is fetchable.

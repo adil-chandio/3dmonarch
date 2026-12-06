@@ -1,65 +1,286 @@
 <!doctype html>
-<html lang="en" data-composition-variables='[
-  {"id":"color-ground","type":"color","label":"Ground","default":"#F5F6F7"},
-  {"id":"color-ink","type":"color","label":"Ink","default":"#111317"},
-  {"id":"color-accent","type":"color","label":"Accent","default":"#FF4A1C"},
-  {"id":"font-display","type":"string","label":"Display font","default":"Archivo"}
-]'>
+<html lang="en">
   <head>
     <meta charset="utf-8" />
-    <title>Clipforge — one word</title>
+    <title>Clipforge — the app is the film</title>
     <script src="assets/js/gsap.min.js"></script>
     <style>
-      @font-face { font-family: Archivo; src: url(assets/fonts/archivo-latin-500-normal.woff2) format("woff2"); font-weight: 500; }
-      @font-face { font-family: Archivo; src: url(assets/fonts/archivo-latin-700-normal.woff2) format("woff2"); font-weight: 700; }
-      @font-face { font-family: Archivo; src: url(assets/fonts/archivo-latin-900-normal.woff2) format("woff2"); font-weight: 900; }
-      @font-face { font-family: "JetBrains Mono"; src: url(assets/fonts/jetbrains-mono-latin-500-normal.woff2) format("woff2"); font-weight: 500; }
-      @font-face { font-family: "JetBrains Mono"; src: url(assets/fonts/jetbrains-mono-latin-600-normal.woff2) format("woff2"); font-weight: 600; }
+  @font-face { font-family: Archivo; src: url(assets/fonts/archivo-latin-500-normal.woff2) format("woff2"); font-weight: 500; }
+  @font-face { font-family: Archivo; src: url(assets/fonts/archivo-latin-700-normal.woff2) format("woff2"); font-weight: 700; }
+  @font-face { font-family: Archivo; src: url(assets/fonts/archivo-latin-900-normal.woff2) format("woff2"); font-weight: 900; }
+  @font-face { font-family: "JetBrains Mono"; src: url(assets/fonts/jetbrains-mono-latin-500-normal.woff2) format("woff2"); font-weight: 500; }
+  @font-face { font-family: "JetBrains Mono"; src: url(assets/fonts/jetbrains-mono-latin-600-normal.woff2) format("woff2"); font-weight: 600; }
 
-      :root {
-        --color-ground: #f5f6f7;
-        --color-ink: #111317;
-        --color-accent: #ff4a1c;
-        --color-muted: #6c7179;
-        --color-hair: #e0e1dd;
-        --color-surf: #0e0f12;
-        --font-display: Archivo;
-        --font-mono: "JetBrains Mono";
-      }
-      html, body {
-        margin: 0; width: 1920px; height: 1080px; overflow: hidden;
-        background: var(--color-ground);
-        font-family: var(--font-display), sans-serif;
-      }
-      #main-composition { position: relative; width: 1920px; height: 1080px; overflow: hidden; }
-      .layer { position: absolute; inset: 0; }
-    </style>
+  :root{
+    --ground:#F7F6F3;   /* warm paper, 1.0 luminance against ink */
+    --ink:#111317;      /* 18.4:1 on ground */
+    --ink-2:#3A3F47;    /* 10.1:1 on ground */
+    --ember:#FF4415;    /* 5.6:1 on ground, 4.6:1 on dark */
+    --dark:#0D0E11;     /* the cut's world */
+    --cream:#F3F2EE;    /* 17.9:1 on dark */
+    --hair:#D9D5CC;
+  }
+  html,body{margin:0;width:1920px;height:1080px;min-height:1080px;overflow:hidden;background:var(--ground);
+    font-family:Archivo,sans-serif;-webkit-font-smoothing:antialiased}
+  #main-composition{position:relative;width:1920px;height:1080px;overflow:hidden;background:var(--ground)}
+  #main-composition .layer{position:absolute;inset:0}
+  .layer{position:absolute;inset:0}
+
+  /* ---------- the cut's world ---------- */
+  #A{background:var(--dark)}
+  #A2{background:var(--dark)}
+  #A2 .kick{top:auto;bottom:7.4%;left:8.2%}
+  #A .grid{position:absolute;left:62.5%;top:15%;width:27%;height:70%;
+    background-image:repeating-linear-gradient(90deg,#2A2D34 0 1px,transparent 1px 40px)}
+  .big{position:absolute;left:8.2%;margin:0;font-weight:900;letter-spacing:-.028em;line-height:.80;
+    color:var(--cream);font-size:250px;white-space:nowrap}
+  .kick{position:absolute;left:8.2%;top:4.9%;font-family:"JetBrains Mono",monospace;font-size:30px;
+    letter-spacing:.20em;color:#9AA0A8;text-transform:uppercase}
+  .krule{position:absolute;left:8.2%;top:9.4%;height:1px;background:var(--ember);width:0}
+  .corner{position:absolute;right:6.2%;bottom:6.2%;font-family:"JetBrains Mono",monospace;
+    font-size:30px;letter-spacing:.06em;color:#8E949C}
+
+  /* ---------- the studio's world ---------- */
+  #B{background:#0A0B0D}
+  #B .stage{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden}
+  #B .screen{position:absolute;left:0;top:0;width:1920px;height:1080px;object-fit:cover}
+  #B .vignette{position:absolute;inset:0;pointer-events:none;
+    background:radial-gradient(120% 90% at 50% 45%,transparent 55%,rgba(6,7,9,.55) 100%)}
+  /* the callout: paper chip with a hairline, real numbers from the capture */
+  .callout{position:absolute;left:0;top:0;background:var(--ground);border:3px solid var(--ink);
+    padding:22px 30px 24px;opacity:0}
+  .callout .k{font-family:"JetBrains Mono",monospace;font-size:29px;letter-spacing:.16em;
+    text-transform:uppercase;color:var(--ember);font-weight:600}
+  .callout .v{font-weight:900;font-size:54px;line-height:1.02;letter-spacing:-.022em;color:var(--ink);margin-top:6px}
+  .callout .s{font-family:"JetBrains Mono",monospace;font-size:29px;color:var(--ink-2);margin-top:6px}
+
+  /* the film's caption: a paper plate, bottom-left, above the footage */
+  .cap{position:absolute;right:96px;bottom:96px;opacity:0;z-index:7;width:1320px}
+  .cap .plate{background:var(--ground);border-right:10px solid var(--ember);
+    padding:28px 34px 30px 40px;width:max-content;max-width:1320px;margin-left:auto;text-align:right}
+  .cap .t{font-weight:900;font-size:72px;line-height:.98;letter-spacing:-.025em;color:var(--ink)}
+  .cap .t em{font-style:normal;color:var(--ember)}
+  .cap .m{font-family:"JetBrains Mono",monospace;font-size:28px;letter-spacing:.02em;color:var(--ink-2);margin-top:14px}
+
+  /* world C — the card */
+  #C{background:var(--ember)}
+  #C .word{position:absolute;left:0;top:612px;width:1920px;text-align:center;
+    font-weight:900;font-size:152px;line-height:1;letter-spacing:-.02em;color:#12080A;white-space:nowrap}
+  #C .cta{position:absolute;left:0;top:906px;width:1920px;text-align:center;
+    font-family:"JetBrains Mono",monospace;font-size:50px;letter-spacing:.10em;color:#12080A;opacity:0}
+  #C .cclaim{position:absolute;left:0;top:150px;width:1920px;text-align:center;opacity:0}
+  #C .cclaim .rule{height:8px;width:0;background:#12080A;margin:0 auto 34px}
+  #C .cclaim .cl{font-weight:900;font-size:112px;line-height:1.10;letter-spacing:-.03em;color:#12080A}
+  #C .cclaim .cl em{font-style:normal;color:#F7F6F3}
+
+
+
+  .cursor{position:absolute;left:0;top:0;width:66px;height:76px;opacity:0;z-index:6;
+    filter:drop-shadow(0 3px 4px rgba(0,0,0,.45)) drop-shadow(0 0 2px rgba(255,255,255,.9));
+    transform-origin:4px 4px}
+  .cursor.on{opacity:1}
+  .ripple{position:absolute;left:0;top:0;width:0;height:0;border-radius:50%;
+    border:3px solid var(--ember);opacity:0}
+  </style>
   </head>
   <body>
-    <div id="main-composition" data-composition-id="main" data-width="1920" data-height="1080"
-         data-start="0" data-duration="14">
-      <!-- the cut, full frame at 0.00-2.00, then inside the viewer 2.54-9.86 -->
-      <div class="layer" id="cut-layer" data-composition-id="cut"
-           data-composition-src="compositions/cut.html" data-start="0" data-duration="14"
-           data-track-index="1"></div>
+<div id="main-composition" data-composition-id="main" data-width="1920" data-height="1080"
+     data-start="0" data-duration="30" data-motion-blur="on" data-motion-blur-shutter="240">
 
-      <!-- the editor: arrives at 2.00, leaves under the flood at 9.44 -->
-      <div class="layer" id="editor-layer" data-composition-id="editor"
-           data-composition-src="compositions/editor.html" data-start="2.0" data-duration="7.44"
-           data-track-index="2"></div>
-
-      <!-- the flood, the claim, the mark -->
-      <div class="layer" id="outro-layer" data-composition-id="outro"
-           data-composition-src="compositions/outro.html" data-start="9.44" data-duration="4.56"
-           data-track-index="3"></div>
-
-      <!-- the pointer: one element, one path, every click with a cause -->
-      <div class="layer" id="pointer-layer" data-composition-id="pointer"
-           data-composition-src="compositions/pointer.html" data-start="2.0" data-duration="7.4"
-           data-track-index="4"></div>
-
-      <audio id="music" src="assets/audio/music.wav" data-start="0" data-duration="14"></audio>
-      <audio id="fx" src="assets/audio/fx.wav" data-start="0" data-duration="14"></audio>
+  <!-- ============ B: the real app, always there, never black ============ -->
+  <div class="layer" id="B">
+    <div class="stage" id="stage">
+      <video class="screen" id="v-rest"  src="footage/p1_rest.mp4"   muted playsinline preload="auto" data-start="0" data-duration="3.50"></video>
+      <video class="screen" id="v-play"  src="footage/p2_play.mp4"   muted playsinline preload="auto" data-start="2.04" data-duration="5.80"></video>
+      <video class="screen" id="v-scrub" src="footage/p3_scrub.mp4"  muted playsinline preload="auto" data-start="6.22" data-duration="15.40"></video>
+      <video class="screen" id="v-layer" src="footage/p4_layers.mp4" muted playsinline preload="auto" data-start="13.22" data-duration="6.00" data-media-start="0"></video>
+      <video class="screen" id="v-expo"  src="footage/p5_export.mp4" muted playsinline preload="auto" data-start="17.62" data-duration="9.20"></video>
     </div>
+    <div class="vignette"></div>
+
+    <!-- world B's own words: callouts + the caption strip -->
+    <div class="callout" id="co1" style="left:1176px;top:196px">
+      <div class="k">the cut</div>
+      <div class="v">1920 × 1080</div>
+      <div class="s">30 fps · one composition</div>
+    </div>
+    <div class="callout" id="co2" style="left:1176px;top:608px">
+      <div class="k">layers</div>
+      <div class="v">cut · editor</div>
+      <div class="s">outro · pointer</div>
+    </div>
+    <div class="callout" id="co3" style="left:1128px;top:222px">
+      <div class="k">export</div>
+      <div class="v">MP4 · H.264</div>
+      <div class="s">built by the same file</div>
+    </div>
+
+  </div>
+
+    <div class="cap" id="cap1">
+      <div class="plate">
+        <div class="t">Every frame <em>is a file.</em></div>
+        <div class="m">1920 × 1080 · 30 fps · the exact project on the left</div>
+      </div>
+    </div>
+    <div class="cap" id="cap2">
+      <div class="plate">
+        <div class="t">Nothing here was <em>drawn.</em></div>
+        <div class="m">the timeline, the clips, the render queue — the running app</div>
+      </div>
+    </div>
+
+  <!-- ============ cursor 1 + its two dead clicks (the tension) ============ -->
+  <svg class="cursor" id="cur1" viewBox="0 0 26 30" xmlns="http://www.w3.org/2000/svg">
+    <path d="M2 1.6 L2 24.4 L8.1 18.9 L11.9 27.6 L16.2 25.7 L12.4 17.3 L20.6 17.3 Z"
+          fill="#fff" stroke="#0B0C0E" stroke-width="1.7" stroke-linejoin="round"/>
+  </svg>
+  <div class="ripple" id="rip1"></div>
+  <div class="ripple" id="rip2"></div>
+
+  <!-- ============ the cut's payoff: its own last card, full frame ============ -->
+  <div class="layer" id="A2">
+    <h1 class="big" id="a2l1" style="top:26%">THAT</h1>
+    <h1 class="big" id="a2l2" style="top:47%">SELLS</h1>
+    <div class="kick" id="a2kick">clipforge · export complete</div>
+  </div>
+
+  <!-- ============ A: the cut's world ============ -->
+  <div class="layer" id="A">
+    <div class="grid" id="gridA"></div>
+    <div class="kick" id="kickA">launch film / 01</div>
+    <div class="krule" id="kruleA"></div>
+    <h1 class="big" id="wordMAKE" style="top:33.5%" data-layout-allow-occlusion>MAKE</h1>
+    <div class="corner" id="cornerA">clipforge · one word</div>
+  </div>
+
+  <!-- ============ C: the card — claim, mark, CTA, all on one ember field ============ -->
+  <div class="layer" id="C">
+    <div class="cclaim">
+      <div class="rule" id="claimRule"></div>
+      <div class="cl" id="claim1">One word.</div>
+      <div class="cl" id="claim2">A whole film.</div>
+    </div>
+    <h1 class="word" id="wordCard" data-layout-allow-occlusion data-layout-allow-overlap>CLIPFORGE</h1>
+    <div class="cta" id="cta">clipforge.studio</div>
+  </div>
+
+  <audio id="bed" src="assets/audio/music2.wav" data-start="0" data-duration="30"></audio>
+</div>
+    <script>
+/* ------------------------------------------------------------------ *
+ *  One timeline, one registry. Everything is a transform tween on a   *
+ *  seek-safe property: x / y / scale / opacity / clip-path.           *
+ *  Footage is a <video>; the engine seeks it per frame.               *
+ * ------------------------------------------------------------------ */
+gsap.registerEase("out4", gsap.parseEase("power4.out"));
+const E_OUT = "power4.out";
+const E_IN  = "power3.in";
+
+const tl = gsap.timeline({ paused: true });
+
+/* ---------------- 0.00 — A in: the cut is already moving ---------------- */
+tl.set("#A", { autoAlpha: 1, zIndex: 5 }, 0)
+  .set("#B", { autoAlpha: 1, zIndex: 1 }, 0)
+  .set("#C", { autoAlpha: 0, zIndex: 1 }, 0)
+  .set(["#cur1", "#rip1", "#rip2"], { autoAlpha: 0 }, 0)
+  .set(["#cap1", "#cap2", "#co1", "#co2", "#co3"], { autoAlpha: 0 }, 0)
+  .set(["#v-play", "#v-scrub", "#v-layer", "#v-expo"], { autoAlpha: 0 }, 0)
+  .set("#v-rest", { autoAlpha: 1 }, 0);
+
+/* the word: enters from the right, lands at 0.62 and is dead still after */
+tl.fromTo("#wordMAKE", { x: 150, autoAlpha: 0 }, { x: 0, autoAlpha: 1, duration: 0.62, ease: E_OUT }, 0.00)
+  .fromTo("#kruleA", { width: 0 }, { width: 430, duration: 0.34, ease: "power2.out" }, 0.46)
+  .fromTo("#kickA", { autoAlpha: 0, y: 14 }, { autoAlpha: 1, y: 0, duration: 0.42, ease: E_OUT }, 0.34)
+  .fromTo("#cornerA", { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.4 }, 0.62)
+  .fromTo("#gridA", { autoAlpha: 0, x: 40 }, { autoAlpha: 1, x: 0, duration: 0.7, ease: E_OUT }, 0.2);
+
+/* ---------------- 2.00 — A → B: the word becomes the app ---------------- */
+tl.to("#A", { scale: 0.86, autoAlpha: 0, duration: 0.52, ease: E_IN, transformOrigin: "50% 50%" }, 2.00)
+  .fromTo("#B", { scale: 1.075 }, { scale: 1, duration: 0.72, ease: E_OUT, transformOrigin: "50% 46%" }, 2.02)
+  .fromTo("#v-play", { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.02 }, 2.04);
+
+/* ---------------- 3.00–6.20 — TENSION: click, click, nothing changes ---------------- */
+tl.set("#cur1", { autoAlpha: 1 }, 2.70)
+  .fromTo("#cur1", { x: 1590, y: 980, scale: 1 },
+    { x: 505, y: 723, duration: 0.72, ease: E_OUT }, 2.72)
+  .to("#cur1", { scale: 1.0, duration: 0.01 }, 3.44)
+  .to("#cur1", { scale: 0.82, duration: 0.08, ease: "power2.out" }, 3.40)
+  .to("#cur1", { scale: 1, duration: 0.14, ease: "power2.out" }, 3.48)
+  .fromTo("#rip1", { autoAlpha: 0.95, width: 0, height: 0, x: 495, y: 713 },
+    { autoAlpha: 0, width: 78, height: 78, x: 456, y: 674, duration: 0.50, ease: "power2.out" }, 3.44)
+  .fromTo("#cur1", { x: 505, y: 723 }, { x: 548, y: 733, duration: 0.54, ease: "power2.inOut" }, 3.62)
+  .to("#cur1", { scale: 0.82, duration: 0.08, ease: "power2.out" }, 4.14)
+  .to("#cur1", { scale: 1, duration: 0.14, ease: "power2.out" }, 4.22)
+  .fromTo("#rip2", { autoAlpha: 0.85, width: 0, height: 0, x: 538, y: 723 },
+    { autoAlpha: 0, width: 66, height: 66, x: 505, y: 690, duration: 0.46, ease: "power2.out" }, 4.18)
+  /* the cursor stops. the cut does not move. that is the beat. */
+  .to("#cur1", { x: 560, y: 745, duration: 2.0, ease: "power1.inOut" }, 4.62)
+  .fromTo("#cap1", { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.4 }, 4.90)
+  .to("#cap1", { autoAlpha: 0, duration: 0.30 }, 8.44)
+  .fromTo("#cur1", { autoAlpha: 1 }, { autoAlpha: 0, duration: 0.34 }, 6.30);
+
+/* ---------------- 6.20–8.60 — REVEAL: the layers panel, the film names itself ---------------- */
+tl.fromTo("#B", { x: 0 }, { x: -120, duration: 0.72, ease: E_OUT }, 6.20)
+  .fromTo("#v-layer", { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.02 }, 6.22)
+  .fromTo("#co1", { autoAlpha: 0, y: 26, scale: 0.96 }, { autoAlpha: 1, y: 0, scale: 1, duration: 0.44, ease: E_OUT }, 6.30)
+  .fromTo("#co2", { autoAlpha: 0, y: 26, scale: 0.96 }, { autoAlpha: 1, y: 0, scale: 1, duration: 0.44, ease: E_OUT }, 6.74)
+  .to("#B .vignette", { autoAlpha: 0.55, duration: 0.6 }, 7.40)
+  .to(["#co1", "#co2"], { autoAlpha: 0, duration: 0.30 }, 8.24);
+
+/* ---------------- 8.60–13.20 — PROOF A: the app plays its own cut ---------------- */
+tl.fromTo("#B", { x: -120, scale: 1 }, { x: 0, scale: 1.30, duration: 0.64, ease: E_OUT, transformOrigin: "50% 42%" }, 8.60)
+  .fromTo("#cap2", { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.4 }, 8.72)
+  .fromTo("#v-scrub", { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.02 }, 8.62)
+  /* a second, deliberate camera push on the playhead as the cut runs */
+  .fromTo("#B", { scale: 1.30 }, { scale: 1.72, duration: 0.66, ease: "power2.inOut" }, 10.60)
+  .fromTo("#B", { x: 0 }, { x: -268, y: 176, duration: 0.66, ease: "power2.inOut" }, 10.60)
+  .to("#B", { scale: 1.44, x: -120, y: 92, duration: 0.9, ease: "power2.inOut" }, 11.30)
+  .to("#B .vignette", { autoAlpha: 0.75, duration: 0.5 }, 11.20)
+  .to("#cap2", { autoAlpha: 0, duration: 0.34 }, 12.46);
+
+/* ---------------- 13.20–17.60 — PROOF B: cut.html, the real file ---------------- */
+tl.to("#B", { scale: 1.0, x: 0, y: 0, duration: 0.62, ease: E_OUT }, 13.20)
+  .fromTo("#v-layer", { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.02 }, 13.22)
+  .fromTo("#co2", { autoAlpha: 0, y: 24 }, { autoAlpha: 1, y: 0, duration: 0.42, ease: E_OUT }, 13.60)
+  .to("#B .vignette", { autoAlpha: 0.30, duration: 0.5 }, 13.60)
+  .to("#co2", { autoAlpha: 0, duration: 0.28 }, 16.86)
+  .to("#B", { scale: 1.06, duration: 0.6, ease: "power2.inOut" }, 16.90);
+
+/* ---------------- 17.60–22.40 — PROOF C: export, and the count ---------------- */
+tl.fromTo("#v-expo", { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.02 }, 17.62)
+  .fromTo("#B", { scale: 1.06 }, { scale: 1.44, x: -178, duration: 0.66, ease: E_OUT, transformOrigin: "62% 40%" }, 17.62)
+  .fromTo("#co3", { autoAlpha: 0, y: 24, scale: 0.97 }, { autoAlpha: 1, y: 0, scale: 1, duration: 0.42, ease: E_OUT }, 18.06)
+  .to("#co3", { autoAlpha: 0, duration: 0.28 }, 21.30)
+  .to("#B", { scale: 1.12, x: 0, duration: 1.4, ease: "power1.inOut" }, 21.0);
+
+/* ---------------- 22.40–25.30 — PAYOFF: the flood, the mark ---------------- */
+/* 20.70 the render lands: the cut's own last card, full frame, held still */
+tl.set("#A2", { zIndex: 7, autoAlpha: 1, y: 0 }, 20.66)
+  .fromTo("#a2l1", { y: 46, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.46, ease: E_OUT }, 20.70)
+  .fromTo("#a2l2", { y: 46, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.46, ease: E_OUT }, 20.94)
+  .fromTo("#a2kick", { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.36 }, 21.20)
+  .to(["#a2l1", "#a2l2", "#a2kick"], { autoAlpha: 0, duration: 0.22, ease: "power2.in" }, 22.20);
+
+tl.set("#C", { zIndex: 8, autoAlpha: 1 }, 22.38)
+  .fromTo("#C", { clipPath: "inset(100% 0% 0% 0%)" },
+    { clipPath: "inset(0% 0% 0% 0%)", duration: 0.44, ease: "power4.inOut" }, 22.40)
+  .set("#B", { autoAlpha: 0 }, 22.86)
+  .fromTo("#wordCard", { scale: 1.16, autoAlpha: 0 }, { scale: 1, autoAlpha: 1, duration: 0.62, ease: E_OUT }, 22.56);
+
+/* ---------------- 25.30 — the claim joins the card (nothing covers anything) ---------------- */
+tl.fromTo("#C .cclaim", { autoAlpha: 0, y: 22 }, { autoAlpha: 0.0, duration: 0.01 }, 25.28)
+  .to("#C .cclaim", { autoAlpha: 1, y: 0, duration: 0.42, ease: E_OUT }, 25.30)
+  .fromTo("#claimRule", { width: 0 }, { width: 300, duration: 0.40, ease: E_OUT }, 25.38)
+  .fromTo("#claim1", { autoAlpha: 0, y: 18 }, { autoAlpha: 1, y: 0, duration: 0.40, ease: E_OUT }, 25.46)
+  .fromTo("#claim2", { autoAlpha: 0, y: 18 }, { autoAlpha: 1, y: 0, duration: 0.40, ease: E_OUT }, 26.06)
+  /* the CTA is the last thing that arrives, and it stays */
+  .fromTo("#cta", { autoAlpha: 0, y: 20 }, { autoAlpha: 1, y: 0, duration: 0.46, ease: E_OUT }, 26.52)
+  .to("#C .word", { y: 0, duration: 0.01 }, 26.00);
+
+/* ---------------- the registry ---------------- */
+window.__timelines = window.__timelines || {};
+window.__timelines["main"] = tl;
+    </script>
   </body>
 </html>

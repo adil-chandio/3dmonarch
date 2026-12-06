@@ -5,3 +5,14 @@ renders/*.m4a
 renders/mix*.wav
 renders/video-only.mp4
 __pycache__/
+
+# the studio's own renders, written by the app while we filmed it
+renders/clipforge_*.mp4
+renders/clipforge_*.meta.json
+renders/.clipforge_*
+renders/work-*/
+# studio scratch
+.thumbnails/
+.waveform-cache/
+stage/
+.transcode-cache/

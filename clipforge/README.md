@@ -1,21 +1,54 @@
-# Clipforge — "one word"
+# Clipforge — two films, and the one that ships
 
-A 14-second product film in the class of the HyperFrames Studio launch film:
-real UI, a pointer whose clicks cause the next thing, containers that become
-other containers, cuts on the beat, and one promise — **change a word, the cut
-follows.**
+**`renders/clipforge-app-is-the-film.mp4`** is the deliverable.
 
 ```
-renders/clipforge-one-word.mp4   1920×1080 · 30 fps · 14.000 s · 17.2 MB
-                                 −14.2 LUFS · −1.5 dBTP · LRA 2.4 · PASS
-renders/contact.png              24-frame contact sheet, whole film
-renders/seams.png               10 cut windows, ±6 frames each
-docs/SPEC.md                    the brief: every adjective as a number
-docs/STORYLINES.md              three storylines, which one was built and why
-docs/REVIEW.md                  the harsh pass: what was measured, what was looked at
-index.html                      HyperFrames root composition (editable surface)
-compositions/{cut,editor,outro,pointer}.html
+30.000 s · 1920×1080 · 30 fps · 900 frames · 5.2 MB
+-18.0 LUFS · -1.5 dBTP · hyperframes check: ok (0 errors)
 ```
+
+One file produces it — `index.html`, rendered by `hyperframes render`. There is
+no second renderer. The subject is the **running HyperFrames Studio**, screen-
+recorded at 3840×2160 and cut into the film: its timeline, its playhead, its
+layers panel, and its own render queue printing `Starting frame capture`.
+
+Built against the audit in `docs/FORENSIC.md`; the route out of it is
+`docs/ROUTE.md`, the storyboard is `docs/STORY-v2.md`, and the plan with its
+gates is `docs/PLAN.md`.
+
+```
+index.html                 the whole film: three worlds, one flat composition
+footage/p1..p5.mp4         the studio, filmed (3840x2160 -> 1080p)
+audio2.py                  the 30 s score: 120 BPM, hits on visible causes
+tools/gate.py              the assertions `check` cannot make (cursor on screen,
+                           no dead frames, loudness, onsets on the grid)
+renders/clipforge-app-is-the-film.mp4
+```
+
+### The film, beat by beat
+
+| t | beat |
+| --- | --- |
+| 0.0 | the cut's own card, `MAKE`, already moving, with real motion blur |
+| 2.4 | the cut becomes the app: the real Studio, full frame |
+| 2.7 | **tension** — the pointer clicks a timeline clip. Twice. The cut does not change. |
+| 6.3 | the app names itself: `1920 × 1080`, `cut · editor · outro · pointer` |
+| 8.6 | the app plays its own cut; camera punches to 1.72× on the playhead |
+| 13.2 | `cut.html` selected; the layers panel fills with the real layer rows |
+| 17.6 | EXPORT → `MP4 · H.264` → the queue reads `Rendering…` |
+| 20.7 | the cut's own payoff card: `THAT SELLS` |
+| 22.4 | the ember flood; `CLIPFORGE` |
+| 25.3 | `One word.` / `A whole film.` rise onto the card |
+| 26.5 | `clipforge.studio`, performed, held to the last frame |
+
+---
+
+# The first film — "one word" (14 s, superseded)
+
+Kept for the record. This is the film the audit broke down: it shipped as an
+MP4 that its own HTML could not reproduce, it had one world, no tension beat,
+and a Pillow twin that rendered different frames. `docs/FORENSIC.md` itemises
+all thirty-six findings; `docs/ROUTE.md` §1 says what replaced it.
 
 ## What it is
 
