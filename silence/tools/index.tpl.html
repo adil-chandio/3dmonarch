@@ -1,0 +1,503 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Silence — the mix that stops</title>
+    <script src="assets/js/gsap.min.js"></script>
+    <style>
+  @font-face { font-family: Archivo; src: url(assets/fonts/archivo-latin-500-normal.woff2) format("woff2"); font-weight: 500; }
+  @font-face { font-family: Archivo; src: url(assets/fonts/archivo-latin-700-normal.woff2) format("woff2"); font-weight: 700; }
+  @font-face { font-family: Archivo; src: url(assets/fonts/archivo-latin-900-normal.woff2) format("woff2"); font-weight: 900; }
+  @font-face { font-family: "JetBrains Mono"; src: url(assets/fonts/jetbrains-mono-latin-500-normal.woff2) format("woff2"); font-weight: 500; }
+  @font-face { font-family: "JetBrains Mono"; src: url(assets/fonts/jetbrains-mono-latin-600-normal.woff2) format("woff2"); font-weight: 600; }
+
+  :root{
+    --void:#050506;
+    --void-2:#0B0C0E;
+    --bone:#F2F1EC;
+    --dim:#6E747C;
+    --ember:#FF4415;
+    --ember-2:#FF8B5E;
+    --meter:#31E07A;
+    --hair:rgba(242,241,236,.14);
+  }
+  html,body{margin:0;width:1920px;height:1080px;min-height:1080px;overflow:hidden;background:var(--void);
+    font-family:Archivo,sans-serif;-webkit-font-smoothing:antialiased;color:var(--bone)}
+  #main-composition{position:relative;width:1920px;height:1080px;overflow:hidden;background:var(--void)}
+  .layer{position:absolute;inset:0}
+
+  /* ---------------- 1. the room ---------------- */
+  .mono{font-family:"JetBrains Mono",monospace}
+  #grid{position:absolute;inset:0;z-index:0;opacity:.5;
+    background-image:repeating-linear-gradient(90deg,rgba(242,241,236,.055) 0 1px,transparent 1px 120px),
+                     repeating-linear-gradient(0deg,rgba(242,241,236,.035) 0 1px,transparent 1px 120px)}
+  /* the vignette is LIGHT: it lifts attention to the middle, it does not
+     paint over the readouts. z-index below every text layer. */
+  #vig{position:absolute;inset:0;pointer-events:none;z-index:5;
+    background:radial-gradient(140% 110% at 50% 46%,transparent 58%,rgba(0,0,0,.55) 100%)}
+
+  /* ---------------- 2. the waveform ---------------- */
+  #wave{position:absolute;left:88px;top:250px;width:1744px;height:540px;z-index:11;
+    display:flex;align-items:center;justify-content:space-between}
+  #wave .b{background:var(--bone);border-radius:2px;height:2px;flex:0 0 auto;
+    transform-origin:50% 50%;will-change:height,background-color,opacity}
+  /* the mirror: the same peaks, reflected and dimmed. It is what turns a bar
+     chart into a waveform. It sits just under the zero line, flipped, and
+     fades out by the bottom of its box. */
+  #mirror{position:absolute;left:88px;top:790px;width:1744px;height:120px;z-index:10;
+    display:flex;align-items:flex-start;justify-content:space-between;overflow:hidden;
+    opacity:.30;-webkit-mask-image:linear-gradient(#000,rgba(0,0,0,0));
+            mask-image:linear-gradient(#000,rgba(0,0,0,0))}
+  #mirror .b{background:var(--bone);border-radius:2px;height:1px;flex:0 0 auto}
+
+  /* ---------------- 3. the readouts ---------------- */
+  .hud{position:absolute;z-index:40;font-family:"JetBrains Mono",monospace;
+    letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+  /* the title sits in the empty middle of the first two seconds */
+  /* the title owns a band, exactly like the claim: type never sits on top of
+     the bars, the bars pass behind a scrim */
+  #title{position:absolute;left:0;top:356px;width:1920px;z-index:44;opacity:0;visibility:hidden;
+    padding:36px 0 42px;
+    background:linear-gradient(90deg,rgba(5,5,6,.97) 0%,rgba(5,5,6,.94) 55%,rgba(5,5,6,0) 92%)}
+  #title > *{margin-left:88px}
+  #titleKick{font-family:"JetBrains Mono",monospace;font-size:29px;letter-spacing:.30em;
+    text-transform:uppercase;color:var(--ember);font-weight:600}
+  #titleWord{margin:16px 0 0;font-weight:900;font-size:180px;line-height:.82;letter-spacing:-.045em;
+    color:var(--bone);white-space:nowrap}
+  #titleRule{height:2px;width:120px;background:var(--bone);margin-top:30px;transform-origin:0 50%}
+
+  #h1{left:88px;top:74px;font-size:29px}
+  #h2{right:88px;top:74px;font-size:29px;text-align:right;color:var(--bone)}
+  #time{position:absolute;left:88px;bottom:74px;z-index:40;font-family:"JetBrains Mono",monospace;
+    font-size:30px;letter-spacing:.06em;color:var(--bone)}
+  #time span{color:var(--dim)}
+
+  /* the meter: dB, real scale, ticks every 6 dB */
+  #meter{position:absolute;right:88px;bottom:74px;width:520px;height:96px;z-index:40}
+  #meter .scale{position:absolute;left:0;bottom:34px;width:100%;height:1px;background:var(--hair)}
+  #meter .tick{position:absolute;bottom:34px;width:1px;height:9px;background:rgba(242,241,236,.35)}
+  #meter .tick.on{background:var(--ember);height:13px}
+  #meter .lab{position:absolute;bottom:0;font-family:"JetBrains Mono",monospace;font-size:29px;
+    letter-spacing:.04em;color:var(--dim);transform:translateX(-50%)}
+  #meter .needle{position:absolute;bottom:30px;width:3px;height:44px;background:var(--ember);
+    transform:translateX(-50%);box-shadow:0 0 18px rgba(255,68,21,.9)}
+  #meter .pk{position:absolute;top:-34px;left:0;font-family:"JetBrains Mono",monospace;font-size:30px;
+    color:var(--bone);letter-spacing:.06em}
+  #meter .pk b{color:var(--ember);font-weight:600}
+
+  /* ---------------- 3b. the split: eight real stems ---------------- */
+  #stems{position:absolute;left:88px;top:186px;width:1744px;height:540px;z-index:36;opacity:0}
+  #stems .row{position:absolute;left:0;width:100%;height:58px;display:flex;align-items:center;
+    justify-content:space-between;z-index:36}
+  #stems .row .lb{position:absolute;left:0;top:50%;transform:translateY(-50%);z-index:2;
+    font-family:"JetBrains Mono",monospace;font-size:25px;letter-spacing:.16em;
+    text-transform:uppercase;color:var(--bone);background:var(--void);padding:2px 12px 2px 0}
+  #stems .row .lb i{font-style:normal;color:var(--dim);margin-left:10px;letter-spacing:.08em}
+  #stems .row .bars{position:absolute;left:0;right:0;top:0;bottom:0;display:flex;
+    align-items:center;justify-content:space-between}
+  #stems .row .bars .b{background:var(--bone);height:2px;border-radius:1px;flex:0 0 auto}
+  #stems .row.hot .bars .b{background:var(--ember)}
+  #stems .row .seam{position:absolute;left:0;right:0;bottom:0;height:1px;
+    background:rgba(242,241,236,.10)}
+
+  /* ---------------- 4. the words ---------------- */
+  #claim{position:absolute;left:0;top:318px;width:1920px;z-index:45;opacity:0;visibility:hidden;
+    padding:34px 0 40px;background:linear-gradient(90deg,rgba(5,5,6,.96) 0%,rgba(5,5,6,.92) 62%,rgba(5,5,6,0) 100%)}
+  .word{position:relative;left:88px;margin:0;font-weight:900;letter-spacing:-.03em;line-height:.84;
+    color:var(--bone);z-index:45;font-size:196px;white-space:nowrap}
+  .kicker{position:relative;left:88px;z-index:45;font-family:"JetBrains Mono",monospace;
+    font-size:29px;letter-spacing:.24em;text-transform:uppercase;color:var(--ember);font-weight:600}
+  #k2{position:absolute;top:742px;opacity:0}
+
+  /* ---------------- 5. the drop ---------------- */
+  #drop{position:absolute;inset:0;z-index:50;background:var(--void);opacity:0;visibility:hidden}
+  #dropLine{position:absolute;left:88px;top:540px;width:1744px;height:1px;background:var(--hair);
+    transform:scaleX(0);transform-origin:0 50%}
+  #dropWord{position:absolute;left:0;top:50%;margin-top:-132px;width:1920px;text-align:center;
+    margin-left:0;font-weight:900;font-size:210px;letter-spacing:-.05em;color:var(--bone);
+    white-space:nowrap;line-height:1}
+  #dropSub{position:absolute;left:0;top:50%;width:1920px;text-align:center;margin-top:108px;
+    font-family:"JetBrains Mono",monospace;font-size:30px;letter-spacing:.30em;
+    text-transform:uppercase;color:var(--dim)}
+  #dropNum{position:absolute;left:0;top:50%;width:1920px;text-align:center;margin-top:-206px;
+    font-family:"JetBrains Mono",monospace;font-size:30px;letter-spacing:.24em;color:var(--ember)}
+
+  /* ---------------- 6. the end ---------------- */
+  /* the end card owns the frame: a soft black scrim kills the waveform behind
+     it, so the last two seconds are type on darkness, not type on data. */
+  #end{position:absolute;inset:0;z-index:55;opacity:0;visibility:hidden;
+    background:linear-gradient(180deg,rgba(5,5,6,.94) 0%,rgba(5,5,6,.97) 55%,rgba(5,5,6,.90) 100%)}
+  #endLine{position:absolute;left:88px;top:300px;width:1744px;height:2px;background:var(--ember);
+    transform:scaleX(0);transform-origin:0 50%}
+  #endWord{position:absolute;left:88px;top:344px;margin:0;font-weight:900;font-size:118px;
+    letter-spacing:-.032em;line-height:1.04;color:var(--bone)}
+  #endWord em{font-style:normal;color:var(--ember)}
+  #endSub{position:absolute;left:88px;top:700px;font-family:"JetBrains Mono",monospace;font-size:29px;
+    letter-spacing:.10em;color:var(--dim);line-height:2.0;text-transform:uppercase}
+  #endSub b{color:var(--bone);font-weight:500}
+  #endMark{position:absolute;right:88px;top:706px;font-family:"JetBrains Mono",monospace;
+    font-size:29px;letter-spacing:.2em;text-transform:uppercase;color:var(--dim);text-align:right}
+  #endMark b{color:var(--ember);font-weight:500}
+  </style>
+  </head>
+  <body>
+<div id="main-composition" data-composition-id="main" data-width="1920" data-height="1080"
+     data-start="0" data-duration="20" data-motion-blur="on" data-motion-blur-shutter="200">
+
+  <div class="layer" id="room">
+    <div id="grid"></div>
+  </div>
+
+  <!-- the waveform: 1200 bars, built from the real master -->
+  <div id="wave"></div>
+  <div id="mirror"></div>
+
+  <!-- the title: the film names itself while the room is still dark -->
+  <div id="title">
+    <div id="titleKick">a film about a mix</div>
+    <h1 id="titleWord">SILENCE</h1>
+    <div id="titleRule"></div>
+  </div>
+
+  <div class="hud" id="h1">the cut · 20 s</div>
+  <div class="hud" id="h2">mix 07 · 24 bit</div>
+  <div id="time">00:00<span>:00</span></div>
+
+  <div id="meter">
+    <div class="scale"></div>
+    <div class="pk">peak <b id="pkVal">-10.7</b> dB</div>
+    <div class="needle" id="needle"></div>
+  </div>
+
+  <div id="stems"></div>
+
+  <!-- the claim gets a band of its own: type on the waveform, never in it -->
+  <div id="claim">
+    <div class="kicker" id="k1">thirty two tracks</div>
+    <h2 class="word" id="w1">1,284</h2>
+  </div>
+  <div class="kicker" id="k2">...and not one of them is the point</div>
+
+  <!-- the drop -->
+  <div id="drop">
+    <div id="dropNum">peak 0.0 dB · 17.00 s</div>
+    <div id="dropWord">SILENCE</div>
+    <div id="dropLine"></div>
+    <div id="dropSub">the loudest thing in the mix</div>
+  </div>
+
+  <!-- the end -->
+  <div id="end">
+    <div id="endLine"></div>
+    <h2 id="endWord">The best part of the track<br>is <em>the part you can't hear.</em></h2>
+    <div id="endSub">20.000 s · 1920 × 1080 · 30 fps<br>
+      <b>one file, one cut, one renderer</b></div>
+    <div id="endMark"><b>silence</b><br>a film about a mix</div>
+  </div>
+
+  <div id="vig"></div>
+  <audio id="bed" src="assets/audio/master.wav" data-start="0" data-duration="20"></audio>
+</div>
+    <script>
+/* ------------------------------------------------------------------ *
+ *  SILENCE — 20 s, one file, no second renderer.
+ *
+ *  The film's subject is its own soundtrack: every bar of the waveform is a
+ *  real peak of `assets/audio/master.wav`, measured in `audio.py` and dumped
+ *  into `assets/data/waveform.json`. Nothing on screen is invented; the peak
+ *  readout is the same number the meter is drawn from.
+ *
+ *  One rule from motion.md: a camera is a body. Nothing snaps to a stop
+ *  without having spent its speed first.
+ * ------------------------------------------------------------------ */
+gsap.registerEase("out4", gsap.parseEase("power4.out"));
+const E_OUT = "power4.out";
+const E_BRK = "expo.out";
+
+const DATA = __WAVE__;   /* injected: the real waveform, 1200 buckets */
+const N = DATA.buckets;
+const DUR = DATA.dur;
+
+/* ---------------- build the bars from the data ---------------- */
+/* 240 bars out of the 1200 real buckets: each bar is the PEAK of five buckets,
+   so no detail is averaged away, and 240 × 7.2 px leaves a 3 px gap that reads
+   as a waveform rather than a wall. */
+const wave = document.getElementById("wave");
+const mirror = document.getElementById("mirror");
+const bars = [];
+const mirrorBars = [];
+const BARS = 240;
+const per = N / BARS;
+const peaks = [];
+for (let i = 0; i < BARS; i++) {
+  let m = 0;
+  for (let k = Math.floor(i * per); k < Math.floor((i + 1) * per); k++) m = Math.max(m, DATA.peak[k]);
+  peaks.push(m);
+}
+for (let i = 0; i < BARS; i++) {
+  const b = document.createElement("div");
+  b.className = "b";
+  b.style.width = "4.4px";
+  wave.appendChild(b); bars.push(b);
+  const m = document.createElement("div");
+  m.className = "b";
+  m.style.width = "4.4px";
+  mirror.appendChild(m); mirrorBars.push(m);
+}
+
+/* a real dB value per bucket, for the meter and the readout */
+const dB = DATA.peak.map(v => (v <= 0.0001 ? -60 : 20 * Math.log10(v)));
+
+/* ---------------- the eight stems: real envelopes, drawn as layers ---- */
+const STEM_ORDER = [
+  ["sub",    "sub",    false],
+  ["chords", "chords", false],
+  ["bass",   "bass",   false],
+  ["kick",   "kick",   false],
+  ["clap",   "clap",   false],
+  ["hat",    "hat",    false],
+  ["build",  "build",  true],
+  ["end",    "tail",   false],
+];
+const stemsHost = document.getElementById("stems");
+const stemRows = [];
+STEM_ORDER.forEach(([key, label, hot], r) => {
+  const row = document.createElement("div");
+  row.className = "row" + (hot ? " hot" : "");
+  row.style.top = (r * 62) + "px";
+  const lb = document.createElement("div");
+  lb.className = "lb";
+  lb.innerHTML = String(r + 1).padStart(2, "0") + " " + label +
+    "<i>" + (DATA.stem_db && DATA.stem_db[key] != null ? DATA.stem_db[key].toFixed(1) + " dB" : "") + "</i>";
+  const bars = document.createElement("div");
+  bars.className = "bars";
+  const data = DATA.stems[key] || [];
+  const els = [];
+  for (let i = 0; i < BARS; i++) {
+    let m = 0;
+    for (let k = Math.floor(i * per); k < Math.floor((i + 1) * per); k++) m = Math.max(m, data[k] || 0);
+    const b = document.createElement("div");
+    b.className = "b";
+    b.style.width = "4.4px";
+    /* stem envelope is peak-normalized, so its own dynamics are visible */
+    b.dataset.h = String(Math.max(1.5, m * 40));
+    els.push(b);
+    bars.appendChild(b);
+  }
+  const seam = document.createElement("div");
+  seam.className = "seam";
+  row.appendChild(lb);
+  row.appendChild(bars);
+  row.appendChild(seam);
+  stemsHost.appendChild(row);
+  stemRows.push({ row, els });
+});
+
+const meter = document.getElementById("meter");
+const needle = document.getElementById("needle");
+const pkVal = document.getElementById("pkVal");
+const timeEl = document.getElementById("time");
+for (let db = 0; db >= -48; db -= 6) {
+  const x = (db + 48) / 48 * 500;
+  const t = document.createElement("div");
+  t.className = "tick" + (db === 0 || db === -18 ? " on" : "");
+  t.style.left = x + "px";
+  meter.appendChild(t);
+  const l = document.createElement("div");
+  l.className = "lab";
+  l.style.left = x + "px";
+  l.textContent = db === 0 ? "0" : String(db);
+  meter.appendChild(l);
+}
+const TICKS = [...meter.querySelectorAll(".tick")];
+
+/* ---------------- the camera: one scale, driven by the playhead ------- */
+/* the waveform is drawn from the playhead, not tweened: at 30 fps the picture
+   and the score cannot drift apart by even a frame */
+const scrub = { i: 0 };
+const tl = gsap.timeline({ paused: true });
+
+/* The whole waveform exists from frame 0, at its measured height. It is one
+   image — a sonogram of the twenty seconds. The PLAYHEAD sweeps across it: bars
+   ahead of the beam are dim, bars behind it are lit. So the film never shows a
+   half-drawn shape, and the beam is the only thing that moves. */
+const HOT_FROM = 203;                    /* bar index where the mix turns ember */
+for (let i = 0; i < BARS; i++) {
+  const h = Math.max(2, peaks[i] * 520);
+  bars[i].style.height = h + "px";
+  bars[i].style.backgroundColor = i >= HOT_FROM ? "#FF4415" : "#F2F1EC";
+  bars[i].dataset.lit = String(0.44 + 0.56 * peaks[i]);
+  mirrorBars[i].style.height = Math.max(1, peaks[i] * 96) + "px";
+}
+/* the mirror is flipped once, by GSAP, so CSS and the tweens never both own
+   its transform */
+gsap.set("#mirror", { scaleY: -1, transformOrigin: "50% 0%" });
+
+/* the beam: a 1400 px vertical wash that travels with the playhead */
+function sweep() {
+  const head = flatTime / DUR * BARS;
+  for (let i = 0; i < BARS; i++) {
+    const d = head - i;
+    const lit = d >= 0 ? 1 : Math.max(0, 1 + d / 16);
+    /* ahead of the beam the bars are near-black; behind it they are lit. The
+       mix writes its own image as it plays, which is what keeps the cut a
+       surprise on the first viewing. */
+    const target = Number(bars[i].dataset.lit) * (0.03 + 0.97 * lit);
+    bars[i].style.opacity = target.toFixed(3);
+    mirrorBars[i].style.opacity = (target * 0.85).toFixed(3);
+  }
+}
+
+/* ---------------- the camera itself ---------------- */
+/* the room breathes: a slow push across the whole film, no reverse */
+tl.fromTo("#grid", { scale: 1.0, x: 0, y: 0 },
+  { scale: 1.10, x: -30, y: -18, duration: DUR, ease: "none" }, 0.0);
+
+/* ---------------- 0.05–2.4 the title ---------------- */
+/* The film names itself while the room is still dark. It leaves before the
+   waveform's first bar is legible, so nothing is ever competing with the data. */
+tl.set("#title", { autoAlpha: 1, visibility: "visible" }, 0.06)
+  .fromTo("#titleKick", { autoAlpha: 0, x: -20 }, { autoAlpha: 1, x: 0, duration: 0.44, ease: "power2.out" }, 0.12)
+  .fromTo("#titleWord", { autoAlpha: 0, y: 46 },
+    { autoAlpha: 1, y: 0, duration: 0.60, ease: "power3.out" }, 0.26)
+  .fromTo("#titleRule", { scaleX: 0 }, { scaleX: 1, duration: 0.50, ease: "power2.out" }, 0.48)
+  .to("#title", { autoAlpha: 0, y: -26, duration: 0.44, ease: "power2.in" }, 2.04);
+
+/* ---------------- 0.0–2.4 the hook ---------------- */
+/* a sub hit and a line that draws itself: what is this? */
+tl.fromTo("#h1", { autoAlpha: 0, y: -12 }, { autoAlpha: 1, y: 0, duration: 0.34, ease: E_BRK }, 0.30)
+  .fromTo("#h2", { autoAlpha: 0, y: -12 }, { autoAlpha: 1, y: 0, duration: 0.34, ease: E_BRK }, 0.42)
+  .fromTo("#time", { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.30 }, 0.50)
+  .fromTo("#meter", { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.34 }, 0.62);
+
+/* ---------------- 2.4–6.2 the claim, growing ---------------- */
+/* the band is the moving part — the words inside it are already laid out */
+tl.set("#claim", { autoAlpha: 1, visibility: "visible" }, 2.34)
+  .fromTo("#claim", { x: -34 }, { x: 0, duration: 0.40, ease: E_OUT }, 2.34)
+  .fromTo("#k1", { autoAlpha: 0, x: -18 }, { autoAlpha: 1, x: 0, duration: 0.32, ease: E_OUT }, 2.40)
+  .fromTo("#w1", { autoAlpha: 0, y: 40 }, { autoAlpha: 1, y: 0, duration: 0.44, ease: E_BRK }, 2.55)
+  .to("#claim", { autoAlpha: 0, duration: 0.30, ease: "power2.in" }, 5.60)
+  .to("#k1", { autoAlpha: 0, duration: 0.26 }, 5.30)
+  .to("#w1", { autoAlpha: 0, y: -26, duration: 0.34, ease: "power2.in" }, 5.34);
+
+/* ---------------- 5.9 THE SPLIT --------------------------------------
+ * The one waveform becomes the eight parts it is made of. Every row is a real
+ * stem envelope from `waveform.json` — the sub is a flat line, the kick is a
+ * comb, the build is a ramp. Nobody drew these shapes; the mix has them.
+ * -------------------------------------------------------------------- */
+/* the single waveform collapses to a line and is gone before the stems land */
+tl.to("#wave", { scaleY: 0.02, autoAlpha: 0, duration: 0.34, ease: "power2.in" }, 5.86)
+  .to("#mirror", { scaleY: -0.02, autoAlpha: 0, duration: 0.34, ease: "power2.in" }, 5.86);
+tl.fromTo("#stems", { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.26 }, 6.16);
+/* each row: a bar per bucket, drawn at its real height at once; the same
+   playhead beam that lit the waveform now reveals the rows, so the split reads
+   as ONE object being decomposed rather than eight charts fading in. */
+function stemSweep(from, to) {
+  const t0 = 6.22, t1 = 7.30;
+  return (t) => {
+    const u = Math.min(1, Math.max(0, (t - t0) / (t1 - t0)));
+    const head = u * BARS;
+    stemRows.forEach((st, r) => {
+      st.els.forEach((b, i) => {
+        const d = head - i;
+        const on = d >= 0 ? 1 : Math.max(0, 1 + d / 18);
+        b.style.height = (on < 0.02 ? 1.5 : Number(b.dataset.h) * on) + "px";
+        b.style.opacity = String(0.20 + 0.80 * on);
+      });
+    });
+  };
+}
+const sweepStems = stemSweep(6.22, 7.30);
+stemRows.forEach((st, r) => {
+  tl.fromTo(st.row, { autoAlpha: 0 }, { autoAlpha: 0.85, duration: 0.04 }, 6.12 + r * 0.05);
+});
+tl.fromTo("#k2", { autoAlpha: 0, x: -18 }, { autoAlpha: 1, x: 0, duration: 0.32, ease: E_OUT }, 7.30);
+
+/* hold: the rows breathe with the real level, they do not sit still */
+tl.to("#stems .row", { scaleY: 1.06, duration: 2.0, ease: "sine.inOut" }, 9.00)
+  .to("#stems .row", { scaleY: 1.0, duration: 2.0, ease: "sine.inOut" }, 11.00);
+
+/* ---------------- 13.0 the recombine ---------------- */
+tl.to("#k2", { autoAlpha: 0, duration: 0.24 }, 12.90);
+tl.to("#stems", { autoAlpha: 0, duration: 0.40, ease: "power2.inOut" }, 13.20);
+stemRows.forEach((st, r) => {
+  tl.to(st.row, { autoAlpha: 0, x: 20, duration: 0.28, ease: "power2.in" }, 13.16 + r * 0.03);
+});
+/* the recombination: the waveform is built back up from the floor. Both tweens
+   are `set + to` (not `fromTo`) so nothing touches the element before 13.34 —
+   a fromTo here would collapse the waveform from frame 0. */
+tl.set("#wave", { scaleY: 0.02, autoAlpha: 0, transformOrigin: "50% 50%" }, 13.34)
+  .to("#wave", { scaleY: 1, autoAlpha: 1, duration: 0.46, ease: "power3.out" }, 13.34)
+  .set("#mirror", { scaleY: -0.02, autoAlpha: 0, transformOrigin: "50% 0%" }, 13.34)
+  .to("#mirror", { scaleY: -1, autoAlpha: 0.30, duration: 0.46, ease: "power3.out" }, 13.34);
+
+/* ---------------- 17.0 THE CUT ----------------
+ * The bars are carried by their own tweens, so no single tween can "hide the
+ * waveform". Their opacity is a function of the playhead instead: after the cut
+ * the frame is empty because the data says it is empty, and nothing can bring
+ * the bars back. */
+const CUT = 17.02;
+function waveOpacity(t) {
+  if (t < CUT) return 1;
+  return Math.max(0, 1 - (t - CUT) / 0.22);
+}
+gsap.ticker.add(() => {
+  sweep();
+  if (flatTime > 6.1 && flatTime < 13.4) sweepStems(flatTime);
+  const o = waveOpacity(flatTime);
+  if (o >= 0.999) { wave.style.opacity = ""; mirror.style.opacity = ""; }
+  else { wave.style.opacity = o; mirror.style.opacity = o * 0.30; }
+});
+
+/* ---------------- 17.0 THE CUT ---------------- */
+/* the waveform dies in 0.20 s; the frame does not move. That stillness is
+   the punchline, so nothing else happens for 0.5 s. */
+tl.to("#drop", { autoAlpha: 1, duration: 0.10, ease: "none" }, 17.02)
+  .fromTo("#dropLine", { scaleX: 0 }, { scaleX: 1, duration: 0.80, ease: "power2.inOut" }, 17.16)
+  /* a word arriving: scale and opacity only, both transform-safe */
+  .fromTo("#dropWord", { autoAlpha: 0, scale: 1.10, y: 22 },
+    { autoAlpha: 1, scale: 1, y: 0, duration: 0.52, ease: E_BRK,
+      transformOrigin: "50% 50%" }, 17.26)
+  .fromTo("#dropNum", { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.30 }, 17.46)
+  .fromTo("#dropSub", { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.34 }, 18.10)
+  .to(["#h1", "#h2", "#time", "#meter"], { autoAlpha: 0, duration: 0.20 }, 17.06);
+
+/* ---------------- 18.4 the return ---------------- */
+/* one note comes back and the word leaves: the film trusts the viewer.
+   ONE fade owns #drop, and it starts BEFORE the end card, so the two layers
+   crossfade — two overlapping fades would cancel each other out. */
+tl.to("#drop", { autoAlpha: 0, duration: 0.62, ease: "power2.inOut" }, 18.16)
+  .to("#dropWord", { y: -14, duration: 0.62, ease: "power2.inOut" }, 18.16);
+
+/* ---------------- 18.9–20.0 the end ---------------- */
+tl.set("#end", { autoAlpha: 0, visibility: "visible" }, 18.10)
+  .to("#end", { autoAlpha: 1, duration: 0.68, ease: "power1.inOut" }, 18.34)
+  .fromTo("#endLine", { scaleX: 0 }, { scaleX: 1, duration: 0.42, ease: "power2.out" }, 18.70)
+  .fromTo("#endWord", { autoAlpha: 0, y: 30 }, { autoAlpha: 1, y: 0, duration: 0.56, ease: E_BRK }, 18.86)
+  .fromTo("#endSub", { autoAlpha: 0, y: 14 }, { autoAlpha: 1, y: 0, duration: 0.40, ease: E_OUT }, 19.06)
+  .fromTo("#endMark", { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.34 }, 19.16)
+  .fromTo("#endLine", { opacity: 1 }, { opacity: 1, duration: 0.01 }, 20.0);
+
+/* ---------------- frame hook: readouts from the playhead ---------------- */
+function frame() {
+  const t = flatTime;
+  const i = Math.min(N - 1, Math.max(0, Math.round(t / DUR * N)));
+  const dbv = dB[i];
+  timeEl.textContent = "00:" + String(Math.floor(t)).padStart(2, "0") + "." +
+    String(Math.floor((t % 1) * 10));
+  const x = Math.max(0, Math.min(500, (dbv + 48) / 48 * 500));
+  needle.style.left = x + "px";
+  pkVal.textContent = (dbv < -59 ? "−∞" : (dbv > 0 ? "0.0" : dbv.toFixed(1)));
+  TICKS.forEach((tk, k) => tk.classList.toggle("on", k === 0 || Math.abs((k * 6 - 18)) < 3));
+}
+
+/* the engine seeks the timeline; this proxy keeps `flatTime` in sync so the
+   readouts can never show a frame the picture is not on */
+let flatTime = 0;
+gsap.ticker.add(() => { flatTime = tl.time(); frame(); });
+
+window.__timelines = window.__timelines || {};
+window.__timelines["main"] = tl;
+    </script>
+  </body>
+</html>
