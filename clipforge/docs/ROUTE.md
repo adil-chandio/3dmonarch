@@ -122,3 +122,81 @@ Run it before every delivery. If it fails, the film does not ship.
   smaller effect.
 - **A/B against the reference.** `snapshot --against` needs a comparable film;
   we still do not have one that is fetchable.
+
+---
+
+# Pass 2 — the three things §6 left on the table
+
+Everything below was measured after the first delivery. No claim here without
+the command that produced it.
+
+## 1. Real 2× inserts, cut from the 4K master
+
+The first cut faked its punch-ins by scaling a 1080p plate inside the browser —
+`#B { scale: 1.72 }` on a 1920-wide source is an upscale, and the check report
+cannot see blur. The studio master is **3840×2160**, so a 960×540 window maps
+1:1 onto 1080p at exactly 2× detail.
+
+Two plates were cut with ffmpeg, not with CSS:
+
+| plate | master crop | scale | what it shows |
+| --- | --- | --- | --- |
+| `footage/p6_tl.mp4` | `crop=960:540:280:1500` | **2.00×** | the real timeline: `THE CUT` clip with its `fx` badge, `Editor` and `Pointer` tracks with their filmstrip, the ruler in seconds |
+| `footage/p7_export.mp4` | `crop=960:540:2760:240` | **2.00×** | the export panel: `MP4`, `Auto · 1920×1080`, `30 fps`, **`Rendering…`**, and the queue printing `clipforge_2026-12-06_09-59-03.mp4  20s  1m ago` |
+
+The second one matters most: it is the app's own render queue, with real
+filenames and real elapsed times. Nothing in the film asserts that Clipforge
+renders; the product does it on screen.
+
+**What we rejected and why.** The cut's own `MAKE` word was the obvious
+subject for a 2× push. It does not work: in the master, the viewer crops the
+word — at every sampled time from 37.5 s to 42.5 s only the top arc of the
+letters is inside the frame. A punch-in can only enlarge what is already
+there. So the push went to the timeline and the export panel, which *do* have
+full detail in frame. (Measured with a brightness scan of the master, not by
+eye: `MAKE` occupies x 1080–1829, y 594–756 in the 3840-wide frame, and its
+right edge is clipped.)
+
+**The bug inside the fix.** The first render of the inserts came out
+full-bleed, hiding the app. `#B .screen { width: 1920px; height: 1080px }`
+outranks `#v-rend { height: 700px }` on specificity — the plate kept 1080.
+Fixed by matching the specificity (`#B video#v-rend`). Measured afterwards in
+a real browser: `cssH: 700px`, and the timeline context is visible under the
+inset.
+
+## 2. Two dead clicks, two different sounds
+
+The tension beat is two clicks that change nothing. In the first cut they were
+the same sample, so the ear heard an echo, not a failure.
+
+Now: click 1 has a body and a trace of room (`click() + dull(0.30)`). Click 2
+is the same gesture with the top end removed (`lp(click() * 0.55, 1400)`), no
+body at all, 20 ms late, and 6 dB quieter. The ear decides the click did
+nothing before the eye does.
+
+## 3. Master at −16.9 LUFS
+
+Was −18.0 (bottom of the range). The bed was lifted by raising the soft-clipper's
+knee from 1.55 to 2.05, then trimmed to −1.6 dBFS before encode. Measured on
+the **encoded MP4**, not the WAV: **−16.9 LUFS, −1.9 dBTP, 0 clipped samples**,
+and `tools/gate.py` asserts both on every run.
+
+## Result, pass 2
+
+```
+hyperframes check   ok: true · 0 errors · 6 warnings
+tools/gate.py       9/9 PASS
+file                30.000 s · 1920×1080 · 900 frames · 5.3 MB
+audio               −16.9 LUFS · −1.9 dBTP · clipping 0
+motion blur         15 movers · 0 failed frames · 7 video surfaces
+```
+
+## What is still not done
+
+- **A second camera angle.** The studio footage is one continuous drive. A
+  real film cuts to a second angle; this one only pushes in. That needs a
+  second Playwright take at a different zoom, not a crop.
+- **The reference comparison.** `snapshot --against` still has nothing to
+  compare against.
+- **A voice.** 30 s of product film carries no narration here; the type does
+  the talking. That is a defensible choice for this piece, not a universal one.

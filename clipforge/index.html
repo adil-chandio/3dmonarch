@@ -44,6 +44,12 @@
   #B{background:#0A0B0D}
   #B .stage{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden}
   #B .screen{position:absolute;left:0;top:0;width:1920px;height:1080px;object-fit:cover}
+  /* a 2x insert sits in a box: the app stays visible around it, and any caption
+     has a place to live that is not on top of the detail we are showing */
+  #B .plate{position:absolute;left:0;z-index:3;object-fit:cover;
+    box-shadow:0 24px 64px rgba(4,5,8,.55), 0 0 0 1px rgba(255,255,255,.16)}
+  #B video#v-tl{width:1920px;height:430px;left:0;top:650px}
+  #B video#v-rend{width:1920px;height:700px;left:0;top:0}
   #B .vignette{position:absolute;inset:0;pointer-events:none;
     background:radial-gradient(120% 90% at 50% 45%,transparent 55%,rgba(6,7,9,.55) 100%)}
   /* the callout: paper chip with a hairline, real numbers from the capture */
@@ -55,7 +61,9 @@
   .callout .s{font-family:"JetBrains Mono",monospace;font-size:29px;color:var(--ink-2);margin-top:6px}
 
   /* the film's caption: a paper plate, bottom-left, above the footage */
-  .cap{position:absolute;right:96px;bottom:96px;opacity:0;z-index:7;width:1320px}
+  .cap{position:absolute;right:96px;opacity:0;z-index:7;width:1320px;bottom:96px}
+  /* when a 2x insert owns the lower band, the caption steps up out of its way */
+  .cap.cap-high{bottom:auto;top:150px}
   .cap .plate{background:var(--ground);border-right:10px solid var(--ember);
     padding:28px 34px 30px 40px;width:max-content;max-width:1320px;margin-left:auto;text-align:right}
   .cap .t{font-weight:900;font-size:72px;line-height:.98;letter-spacing:-.025em;color:var(--ink)}
@@ -95,6 +103,8 @@
       <video class="screen" id="v-scrub" src="footage/p3_scrub.mp4"  muted playsinline preload="auto" data-start="6.22" data-duration="15.40"></video>
       <video class="screen" id="v-layer" src="footage/p4_layers.mp4" muted playsinline preload="auto" data-start="13.22" data-duration="6.00" data-media-start="0"></video>
       <video class="screen" id="v-expo"  src="footage/p5_export.mp4" muted playsinline preload="auto" data-start="17.62" data-duration="9.20"></video>
+      <video class="screen plate" id="v-tl"   src="footage/p6_tl.mp4"   muted playsinline preload="auto" data-start="8.80" data-duration="12.0"></video>
+      <video class="screen plate" id="v-rend" src="footage/p7_export.mp4" muted playsinline preload="auto" data-start="17.90" data-duration="4.60"></video>
     </div>
     <div class="vignette"></div>
 
@@ -123,7 +133,7 @@
         <div class="m">1920 × 1080 · 30 fps · the exact project on the left</div>
       </div>
     </div>
-    <div class="cap" id="cap2">
+    <div class="cap cap-high" id="cap2">
       <div class="plate">
         <div class="t">Nothing here was <em>drawn.</em></div>
         <div class="m">the timeline, the clips, the render queue — the running app</div>
@@ -185,7 +195,7 @@ tl.set("#A", { autoAlpha: 1, zIndex: 5 }, 0)
   .set("#C", { autoAlpha: 0, zIndex: 1 }, 0)
   .set(["#cur1", "#rip1", "#rip2"], { autoAlpha: 0 }, 0)
   .set(["#cap1", "#cap2", "#co1", "#co2", "#co3"], { autoAlpha: 0 }, 0)
-  .set(["#v-play", "#v-scrub", "#v-layer", "#v-expo"], { autoAlpha: 0 }, 0)
+  .set(["#v-play", "#v-scrub", "#v-layer", "#v-expo", "#v-tl", "#v-rend"], { autoAlpha: 0 }, 0)
   .set("#v-rest", { autoAlpha: 1 }, 0);
 
 /* the word: enters from the right, lands at 0.62 and is dead still after */
@@ -230,6 +240,11 @@ tl.fromTo("#B", { x: 0 }, { x: -120, duration: 0.72, ease: E_OUT }, 6.20)
 
 /* ---------------- 8.60–13.20 — PROOF A: the app plays its own cut ---------------- */
 tl.fromTo("#B", { x: -120, scale: 1 }, { x: 0, scale: 1.30, duration: 0.64, ease: E_OUT, transformOrigin: "50% 42%" }, 8.60)
+  /* the timeline at a true 2x: real tracks, real playhead, real fx badge */
+  .fromTo("#v-tl", { autoAlpha: 0, clipPath: "inset(0% 0% 0% 0%)" },
+    { autoAlpha: 1, duration: 0.02 }, 8.86)
+  .fromTo(".plate", { y: 120 }, { y: 0, duration: 0.52, ease: E_OUT }, 8.86)
+  .to(".plate", { autoAlpha: 0, duration: 0.28, ease: "power2.in" }, 12.32)
   .fromTo("#cap2", { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.4 }, 8.72)
   .fromTo("#v-scrub", { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.02 }, 8.62)
   /* a second, deliberate camera push on the playhead as the cut runs */
@@ -249,6 +264,9 @@ tl.to("#B", { scale: 1.0, x: 0, y: 0, duration: 0.62, ease: E_OUT }, 13.20)
 
 /* ---------------- 17.60–22.40 — PROOF C: export, and the count ---------------- */
 tl.fromTo("#v-expo", { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.02 }, 17.62)
+  .fromTo("#v-rend", { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.02 }, 17.92)
+  .fromTo("#v-rend", { y: 90, scale: 0.985 }, { y: 0, scale: 1, duration: 0.56, ease: E_OUT }, 17.92)
+  .to("#v-rend", { autoAlpha: 0, duration: 0.30, ease: "power2.in" }, 21.30)
   .fromTo("#B", { scale: 1.06 }, { scale: 1.44, x: -178, duration: 0.66, ease: E_OUT, transformOrigin: "62% 40%" }, 17.62)
   .fromTo("#co3", { autoAlpha: 0, y: 24, scale: 0.97 }, { autoAlpha: 1, y: 0, scale: 1, duration: 0.42, ease: E_OUT }, 18.06)
   .to("#co3", { autoAlpha: 0, duration: 0.28 }, 21.30)

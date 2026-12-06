@@ -3,8 +3,8 @@
 **`renders/clipforge-app-is-the-film.mp4`** is the deliverable.
 
 ```
-30.000 s · 1920×1080 · 30 fps · 900 frames · 5.2 MB
--18.0 LUFS · -1.5 dBTP · hyperframes check: ok (0 errors)
+30.000 s · 1920×1080 · 30 fps · 900 frames · 5.3 MB
+-16.9 LUFS · -1.9 dBTP · hyperframes check: ok (0 errors) · gate 9/9 PASS
 ```
 
 One file produces it — `index.html`, rendered by `hyperframes render`. There is
@@ -19,6 +19,7 @@ gates is `docs/PLAN.md`.
 ```
 index.html                 the whole film: three worlds, one flat composition
 footage/p1..p5.mp4         the studio, filmed (3840x2160 -> 1080p)
+footage/p6_tl, p7_export   true 2x inserts cut from the 4K master (see ROUTE §7)
 audio2.py                  the 30 s score: 120 BPM, hits on visible causes
 tools/gate.py              the assertions `check` cannot make (cursor on screen,
                            no dead frames, loudness, onsets on the grid)

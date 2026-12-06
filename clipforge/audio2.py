@@ -155,6 +155,15 @@ def bed():
 
 
 # ------------------------------------------------------------------ the film
+def dull(level=0.3):
+    """the sound of a click that did nothing: a low body, no snap, no room"""
+    n = int(0.10 * SR)
+    i = np.arange(n) / SR
+    v = np.sin(2 * np.pi * 150 * i) * np.exp(-i / 0.028)
+    v += bp(noise(n), 200, 900) * np.exp(-i / 0.012) * 0.35
+    return v * level
+
+
 def build():
     bed_sig = bed()
     fx = np.zeros((N, 2))
@@ -164,9 +173,16 @@ def build():
     # 2.00 — the cut becomes the app
     fx += at(whoosh(), 1.98, 0.55, pan=-0.15)
     fx += at(thud(), 2.10, 0.5)
-    # 3.00 / 4.00 — two dead clicks: a cause with no effect (that is the tension)
-    fx += at(click(), 3.00, 0.40, pan=0.1)
-    fx += at(click(), 4.00, 0.34, pan=0.05)
+    # 3.00 / 4.00 — two dead clicks. The first is a real click: body, a trace of
+    # room. The second is the same gesture with the top taken off and no body at
+    # all — quieter, duller, and it lands on the wrong beat by 20 ms. The ear
+    # hears "that did nothing" before the eye admits it.
+    c1 = click()
+    fx += at(c1, 3.00, 0.46, pan=0.10)
+    fx += at(dull(0.30), 3.004, 0.22, pan=-0.10)      # a little room, so click 1 has weight
+    c2 = click() * 0.55
+    c2 = lp(c2, 1400)                                  # no top end
+    fx += at(c2, 4.02, 0.40, pan=0.04)
     # 6.20 — the eye moves to the layers panel
     fx += at(whoosh(), 6.18, 0.22, pan=0.2)
     fx += at(tick(), 6.34, 0.5, pan=0.25)
@@ -226,7 +242,7 @@ def build():
     mix = mix / peak
     # 2) soft-knee saturation: lifts the quiet bed toward the hits by ~3 dB,
     #    and rounds the sharpest transients instead of clipping them
-    k = 1.55
+    k = 2.05
     mix = np.tanh(mix * k) / np.tanh(k)
     # 3) final trim to -1.6 dBFS peak (headroom for AAC true peak)
     mix = mix / np.abs(mix).max() * 0.832
