@@ -1,0 +1,7 @@
+
+# build scratch
+__pycache__/
+*.pyc
+.hyperframes/
+.hyperframes/cache/
+.hyperframes/artifacts/
