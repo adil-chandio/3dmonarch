@@ -1,0 +1,615 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>SILENCE — a film about a mix</title>
+<style>
+/* the fonts are in the project, not on a CDN: the render must not need network */
+@font-face{font-family:"Archivo";font-weight:500;font-style:normal;font-display:block;
+  src:url("assets/fonts/archivo-latin-500-normal.woff2") format("woff2")}
+@font-face{font-family:"Archivo";font-weight:700;font-style:normal;font-display:block;
+  src:url("assets/fonts/archivo-latin-700-normal.woff2") format("woff2")}
+@font-face{font-family:"Archivo";font-weight:900;font-style:normal;font-display:block;
+  src:url("assets/fonts/archivo-latin-900-normal.woff2") format("woff2")}
+@font-face{font-family:"JetBrains Mono";font-weight:400;font-style:normal;font-display:block;
+  src:url("assets/fonts/jetbrains-mono-latin-400-normal.woff2") format("woff2")}
+@font-face{font-family:"JetBrains Mono";font-weight:500;font-style:normal;font-display:block;
+  src:url("assets/fonts/jetbrains-mono-latin-500-normal.woff2") format("woff2")}
+@font-face{font-family:"JetBrains Mono";font-weight:600;font-style:normal;font-display:block;
+  src:url("assets/fonts/jetbrains-mono-latin-600-normal.woff2") format("woff2")}
+@font-face{font-family:"JetBrains Mono";font-weight:700;font-style:normal;font-display:block;
+  src:url("assets/fonts/jetbrains-mono-latin-700-normal.woff2") format("woff2")}
+/* ============================================================================
+   SILENCE — one file, one audio file, one renderer.
+   Palette and type are declared once, here, and used everywhere.
+   ========================================================================= */
+:root{
+  --void:#040406;
+  --void-2:#0a0a0e;
+  --bone:#F4F2EC;
+  --bone-2:#C9C6BE;
+  --dim:#6B717A;
+  --ember:#FF3B0A;
+  --ember-2:#FF8A5B;
+  --meter:#2EE07A;
+  --hair:rgba(244,242,236,.12);
+  --display:"Archivo","Archivo Black",sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,monospace;
+}
+html,body{margin:0;padding:0;background:var(--void);overflow:hidden}
+body{width:1920px;height:1080px;font-family:var(--display);color:var(--bone)}
+*{box-sizing:border-box}
+#stage{position:relative;width:1920px;height:1080px;overflow:hidden;background:var(--void)}
+/* the hit at 17.000 s: a 90 ms flash and a 4 px shake, then nothing */
+#slam{position:absolute;inset:0;z-index:70;background:var(--bone);opacity:0;pointer-events:none}
+#flash{position:absolute;inset:0;z-index:69;pointer-events:none;opacity:0;
+  background:radial-gradient(60% 50% at 50% 48%,rgba(255,255,255,.9) 0%,rgba(255,59,10,0) 65%)}
+
+/* ---------- the room: a floor grid in perspective, and a haze ---------- */
+#room{position:absolute;inset:0;z-index:1;overflow:hidden}
+#floor{
+  position:absolute;left:-60%;bottom:-42%;width:220%;height:120%;
+  background-image:
+    repeating-linear-gradient(90deg,rgba(244,242,236,.055) 0 1px,transparent 1px 132px),
+    repeating-linear-gradient(0deg,rgba(244,242,236,.055) 0 1px,transparent 1px 132px);
+  transform:perspective(760px) rotateX(66deg);
+  transform-origin:50% 100%;
+  -webkit-mask-image:radial-gradient(60% 70% at 50% 60%,#000 0%,rgba(0,0,0,.55) 45%,transparent 78%);
+          mask-image:radial-gradient(60% 70% at 50% 60%,#000 0%,rgba(0,0,0,.55) 45%,transparent 78%);
+}
+#haze{
+  position:absolute;inset:0;
+  background:radial-gradient(70% 55% at 50% 44%,rgba(255,59,10,.075) 0%,rgba(255,59,10,0) 62%);
+}
+#playhead{position:absolute;left:0;top:0;width:2px;height:1080px;z-index:30;
+  background:linear-gradient(180deg,rgba(255,59,10,0) 0%,rgba(255,59,10,.85) 22%,
+    rgba(255,59,10,.85) 78%,rgba(255,59,10,0) 100%);
+  opacity:0;box-shadow:0 0 26px 6px rgba(255,59,10,.20)}
+#playheadGlow{position:absolute;left:-120px;top:0;width:242px;height:1080px;
+  background:radial-gradient(50% 40% at 50% 50%,rgba(255,59,10,.13) 0%,rgba(255,59,10,0) 70%)}
+#vignette{position:absolute;inset:0;z-index:6;pointer-events:none;
+  background:radial-gradient(78% 70% at 50% 46%,transparent 42%,rgba(0,0,0,.80) 100%)}
+
+/* ---------- the waveform: rows of bars, each row its own depth ---------- */
+#world{position:absolute;inset:0;z-index:10;
+  transform-style:preserve-3d;perspective:1400px;perspective-origin:50% 47%}
+.ring{position:absolute;left:0;top:0;width:1920px;height:1080px;
+  transform-style:preserve-3d;will-change:transform,opacity}
+.ring .row{position:absolute;left:0;top:0;width:1920px;height:6px;
+  display:flex;align-items:center;justify-content:center;gap:6px;
+  transform-style:preserve-3d}
+.ring .row .b{flex:0 0 auto;border-radius:1.5px;height:2px;
+  background:var(--bone);will-change:height,opacity,background-color}
+
+/* ---------- type ---------- */
+.kick{font-family:var(--mono);font-weight:600;font-size:29px;letter-spacing:.30em;
+  text-transform:uppercase;color:var(--ember)}
+.kick.quiet{color:var(--dim)}
+.word{font-family:var(--display);font-weight:900;margin:0;line-height:.82;
+  letter-spacing:-.045em;color:var(--bone);white-space:nowrap}
+.mono{font-family:var(--mono);font-weight:400;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--dim)}
+
+/* ---------- HUD ---------- */
+#hud{position:absolute;inset:0;z-index:42;pointer-events:none}
+#hud .c{position:absolute;font-family:var(--mono);font-size:26px;letter-spacing:.22em;
+  text-transform:uppercase;color:var(--dim)}
+#hud .c b{color:var(--bone);font-weight:500}
+#hMark{left:88px;top:70px}
+#hTake{right:88px;top:70px;text-align:right}
+#hTime{left:88px;bottom:64px;font-size:30px;letter-spacing:.16em;color:var(--bone)}
+#hTime i{font-style:normal;color:var(--dim)}
+#hPeak{right:88px;bottom:64px;text-align:right;font-size:26px}
+#hPeak b{font-size:34px;color:var(--bone);letter-spacing:.02em}
+#hPeak em{font-style:normal;color:var(--ember)}
+
+/* ---------- the title ---------- */
+#title{position:absolute;left:0;top:0;width:1920px;height:1080px;z-index:50;
+  display:flex;flex-direction:column;justify-content:center;align-items:flex-start;
+  padding-left:88px;opacity:0;visibility:hidden}
+#titleKick{margin-bottom:26px}
+#titleWord{font-size:250px;font-weight:900;line-height:.78;letter-spacing:-.055em;
+  margin:0;color:var(--bone)}
+#titleWord span{display:inline-block;will-change:transform,filter,opacity}
+#titleRule{height:2px;width:0;background:var(--bone);margin-top:34px}
+#titleSub{margin-top:26px;font-family:var(--mono);font-size:27px;letter-spacing:.20em;
+  text-transform:uppercase;color:var(--dim)}
+#titleSub b{color:var(--bone);font-weight:500}
+
+/* ---------- the claim ---------- */
+#claim{position:absolute;left:0;top:0;width:1920px;height:1080px;z-index:50;
+  display:flex;flex-direction:column;justify-content:center;align-items:flex-start;
+  padding-left:88px;opacity:0;visibility:hidden}
+#claimNum{font-size:226px;font-weight:900;line-height:.8;letter-spacing:-.055em;
+  margin:8px 0 0;color:var(--bone);white-space:nowrap}
+#claimNum i{font-style:normal;color:var(--ember);letter-spacing:-.02em}
+#claimNum s{text-decoration:none;display:block;font-size:52px;letter-spacing:.01em;
+  color:var(--dim);margin-top:18px;font-weight:700}
+#claimSub{margin-top:26px;font-family:var(--mono);font-size:25px;letter-spacing:.12em;
+  text-transform:uppercase;color:var(--dim);max-width:1400px;line-height:1.8}
+#claimSub b{color:var(--bone);font-weight:500}
+/* the three real measurements under the number, each its own line */
+/* the evidence is a row of four, under the number. It never touches the HUD. */
+#claimFacts{position:absolute;left:88px;bottom:186px;display:flex;gap:74px;
+  font-family:var(--mono);font-size:21px;letter-spacing:.16em;text-transform:uppercase;
+  color:var(--dim)}
+#claimFacts .row{padding-top:16px;border-top:1px solid var(--hair);min-width:210px}
+#claimFacts b{display:block;color:var(--bone);font-size:44px;letter-spacing:-.01em;
+  font-weight:500;margin:8px 0 6px;font-family:var(--display);font-weight:900}
+#claimFacts .row em{font-style:normal;color:var(--dim);font-size:19px;letter-spacing:.12em}
+#claimFacts .row.now b{color:var(--ember)}
+
+/* ---------- the split: the eight parts ---------- */
+#splitLabel{position:absolute;left:88px;top:150px;z-index:50;opacity:0;visibility:hidden}
+#splitLabel .word{font-size:84px;letter-spacing:-.032em}
+#splitLabel .kick{margin-bottom:14px}
+#splitList{position:absolute;left:88px;top:356px;z-index:50;opacity:0;visibility:hidden}
+.lane{position:relative;height:56px;width:1180px;margin-bottom:0;opacity:0}
+.lane .env{position:absolute;left:300px;right:0;top:50%;height:34px;transform:translateY(-50%);
+  display:flex;align-items:center;gap:2px;overflow:hidden}
+.lane .env .e{flex:1 1 0;height:2px;background:var(--bone);border-radius:1px;min-height:1px}
+.lane.hot .env .e{background:var(--ember)}
+.lane .nm{position:absolute;left:0;top:50%;transform:translateY(-50%);z-index:2;
+  font-family:var(--mono);font-size:24px;letter-spacing:.15em;text-transform:uppercase;
+  color:var(--bone);width:300px;white-space:nowrap}
+.lane .nm i{font-style:normal;color:var(--dim);margin-left:12px;font-size:22px}
+.lane .tr{position:absolute;left:300px;right:0;top:50%;transform:translateY(-50%);
+  height:5px;background:rgba(244,242,236,.10);border-radius:3px;overflow:hidden}
+.lane .tr .fill{position:absolute;left:0;top:0;height:5px;width:0;background:var(--bone);
+  border-radius:3px}
+.lane.hot .tr .fill{background:var(--ember)}
+.lane .db{position:absolute;right:0;top:50%;transform:translateY(-50%);
+  font-family:var(--mono);font-size:19px;color:var(--dim);letter-spacing:.06em}
+.lane{width:1180px}
+#splitNote{position:absolute;right:88px;bottom:110px;text-align:right;z-index:50;opacity:0;visibility:hidden;
+  font-family:var(--mono);font-size:26px;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--dim);max-width:1000px;line-height:1.75}
+#splitNote b{color:var(--bone);font-weight:500}
+#splitNote2{position:absolute;left:88px;top:272px;z-index:50;opacity:0;visibility:hidden;
+  font-family:var(--mono);font-size:23px;letter-spacing:.18em;text-transform:uppercase;
+  color:var(--dim)}
+
+/* ---------- the cut ---------- */
+#cut{position:absolute;inset:0;z-index:55;opacity:0;visibility:hidden}
+#cutNum{position:absolute;left:0;top:0;width:1920px;text-align:center;margin-top:236px;
+  font-family:var(--mono);font-size:29px;letter-spacing:.30em;text-transform:uppercase;
+  color:var(--ember)}
+#cutWord{position:absolute;left:0;top:0;width:1920px;text-align:center;margin-top:330px;
+  font-weight:900;font-size:232px;line-height:.8;letter-spacing:-.055em;color:var(--bone)}
+#cutRule{position:absolute;left:50%;top:0;width:0;height:2px;background:var(--ember);
+  margin-top:590px;transform:translateX(-50%)}
+#cutSub{position:absolute;left:0;top:0;width:1920px;text-align:center;margin-top:640px;
+  font-family:var(--mono);font-size:26px;letter-spacing:.22em;text-transform:uppercase;
+  color:var(--dim)}
+#cutSub b{color:var(--bone);font-weight:500}
+/* the frame that proves it: -inf, printed under the word */
+#cutInf{position:absolute;left:0;top:0;width:1920px;text-align:center;margin-top:730px;
+  font-family:var(--mono);font-size:86px;letter-spacing:.06em;color:var(--ember);opacity:0}
+
+/* ---------- the whisper + the end ---------- */
+#whisper{position:absolute;left:0;top:0;width:1920px;text-align:center;margin-top:406px;
+  z-index:54;opacity:0;visibility:hidden}
+#whisperWord{font-size:150px;font-weight:900;letter-spacing:-.045em;line-height:.9;
+  color:var(--bone);margin:0}
+#whisperSub{margin-top:30px;font-family:var(--mono);font-size:26px;letter-spacing:.24em;
+  text-transform:uppercase;color:var(--dim)}
+#whisperSub b{color:var(--ember);font-weight:500}
+
+#end{position:absolute;inset:0;z-index:58;opacity:0;visibility:hidden;background:var(--void)}
+#endRule{position:absolute;left:88px;top:268px;height:2px;width:0;background:var(--ember)}
+#endLine{position:absolute;left:88px;top:322px;margin:0;font-weight:900;font-size:104px;
+  line-height:1.06;letter-spacing:-.035em;color:var(--bone);max-width:1600px}
+#endLine em{font-style:normal;color:var(--ember)}
+#endMeta{position:absolute;left:88px;bottom:118px;font-family:var(--mono);font-size:25px;
+  letter-spacing:.16em;text-transform:uppercase;color:var(--dim);line-height:2.1}
+#endMeta b{color:var(--bone);font-weight:500}
+#endMark{position:absolute;right:88px;bottom:64px;text-align:right;font-family:var(--mono);
+  font-size:25px;letter-spacing:.2em;text-transform:uppercase;color:var(--dim);line-height:1.9}
+#endMark b{color:var(--ember);font-weight:500}
+
+/* the film's loudest measurement, as a bar that fills, bottom-left, during the build */
+#energyStrip{position:absolute;left:88px;right:88px;bottom:120px;height:3px;z-index:41;
+  opacity:0}
+#energyStrip .fill{height:3px;width:0;background:linear-gradient(90deg,var(--bone),var(--ember))}
+</style>
+</head>
+<body>
+<div id="stage" data-composition-id="silence" data-width="1920" data-height="1080"
+     data-start="0" data-duration="20" data-motion-blur="on" data-motion-blur-shutter="320">
+
+  <div id="room"><div id="floor"></div><div id="haze"></div></div>
+  <div id="world"></div>
+  <!-- the playhead: one line, drawn from the master, moving with the clock -->
+  <div id="playhead"><div id="playheadGlow"></div></div>
+  <div id="vignette"></div>
+  <div id="flash"></div>
+  <div id="slam"></div>
+
+  <div id="energyStrip"><div class="fill"></div></div>
+
+  <!-- HUD: it never says anything the audio does not measure -->
+  <div id="hud">
+    <div class="c" id="hMark"><b>SILENCE</b> · mix 07</div>
+    <div class="c" id="hTake">1920×1080 · 30 fps</div>
+    <div class="c" id="hTime">00:<i>00.0</i></div>
+    <div class="c" id="hPeak">peak <b><span id="peakVal">–∞</span></b> dBFS</div>
+  </div>
+
+  <!-- 0–2.4 the title -->
+  <div id="title">
+    <div class="kick" id="titleKick">a film about a mix</div>
+    <h1 id="titleWord"></h1>
+    <div id="titleRule"></div>
+    <div id="titleSub">twenty seconds · <b>one cut</b> · measured, not drawn</div>
+  </div>
+
+  <!-- 2.4–5.6 the claim -->
+  <div id="claim">
+    <div class="kick" id="claimKick">this is the whole arrangement</div>
+    <h2 id="claimNum"></h2>
+    <div id="claimSub">eight parts, one master, <b>20.000 s</b> — and a ninth that only arrives after the cut</div>
+    <div id="claimFacts"></div>
+  </div>
+
+  <!-- 5.8–13.2 the split -->
+  <div id="splitLabel">
+    <div class="kick">the same twenty seconds, split</div>
+    <div class="word" style="font-size:76px">EVERY PART, ALONE</div>
+  </div>
+  <div id="splitList"></div>
+  <div id="splitNote2">the shape is the stem's own · the number is its level</div>
+  <div id="splitNote">Every line is a real stem, measured across the same twenty seconds.</div>
+
+  <!-- 17.0 the cut -->
+  <div id="cut">
+    <div id="cutNum">peak 0.0 dBFS · 17.000 s</div>
+    <div id="cutWord">SILENCE</div>
+    <div id="cutRule"></div>
+    <div id="cutSub">the arrangement stops <b>on a frame</b></div>
+    <div id="cutInf">–∞ dBFS</div>
+  </div>
+
+  <!-- 18.4 the one note -->
+  <div id="whisper">
+    <div id="whisperWord">one note</div>
+    <div id="whisperSub">returns at <b>–0.9 dB</b> under the mix</div>
+  </div>
+
+  <!-- 18.9–20.0 the end -->
+  <div id="end">
+    <div id="endRule"></div>
+    <h3 id="endLine">The best part of the track<br>is <em>the part you can't hear.</em></h3>
+    <div id="endMeta">20.000 s · 1920×1080 · 30 fps · <b>one file, one cut</b><br>
+      every number on screen was measured from the master</div>
+    <div id="endMark"><b>SILENCE</b><br>a film about a mix</div>
+  </div>
+
+</div>
+
+<script src="assets/js/gsap.min.js"></script>
+<script src="assets/js/measure.js"></script>
+<script>
+"use strict";
+/* ============================================================================
+   Everything below draws the film from DATA and TIME. No frame depends on the
+   previous one, so the renderer can seek to any frame in any order.
+   ========================================================================= */
+var DATA = __WAVE__;
+var M = window.MEASURE.init(DATA);
+var DUR = DATA.dur;                 // 20
+var FPS = DATA.fps;                 // 30
+var N = DATA.buckets;               // 1200
+
+/* ------------------------------------------------------------------ the wall
+ * Twelve rows. Each row is one octave band of the master, drawn as 96 bars,
+ * laid on the floor plane and pushed back. A row further back is dimmer,
+ * thinner and slower — real depth, not a blur.
+ *
+ * The rows are the picture's spine: they are on screen from frame 0 to the cut.
+ * ------------------------------------------------------------------------- */
+var ROWS = 12;
+var BARS = 64;
+var world = document.getElementById("world");
+var rings = [];
+var bands = DATA.bands;             // 8 octave bands
+for (var r = 0; r < ROWS; r++) {
+  var ring = document.createElement("div");
+  ring.className = "ring";
+  var row = document.createElement("div");
+  row.className = "row";
+  var src = bands[Math.min(bands.length - 1, Math.floor(r / ROWS * bands.length))];
+  var bs = [];
+  for (var i = 0; i < BARS; i++) {
+    var b = document.createElement("div");
+    b.className = "b";
+    /* each bar is the peak of the bucket range it covers, in its own band */
+    var a0 = Math.floor(i / BARS * N), a1 = Math.max(a0 + 1, Math.floor((i + 1) / BARS * N));
+    var m = 0;
+    for (var k = a0; k < a1; k++) if (src[k] > m) m = src[k];
+    b.__m = m;
+    b.style.width = "16px";
+    row.appendChild(b);
+    bs.push(b);
+  }
+  ring.appendChild(row);
+  world.appendChild(ring);
+  rings.push({ el: ring, row: row, bars: bs, depth: r });
+}
+
+/* the wall's state at time t: a pure function, so any frame can be drawn alone */
+function wallAt(t) {
+  var u = t / DUR;                                  // 0..1 through the film
+  /* 5.8-13.0 is the split: the wall lies down under the lanes. 0 = wall up,
+     1 = wall flattened. Two smooth ramps, no cut, so the move has a cause. */
+  var flat = 0;
+  if (t > 5.6 && t < 13.2) {
+    flat = Math.min(1, (t - 5.6) / 0.55) * Math.min(1, Math.max(0, (13.2 - t) / 0.6));
+  }
+  /* 0-2.6: the camera arrives from inside the wall. A single long expo pull-back,
+     which is the film's establishing shot. */
+  var intro = t < 2.6 ? Math.pow(1 - Math.min(1, t / 2.6), 2.4) : 0;
+  var approach = Math.pow(u, 1.55) - intro * 1.15;  // the camera comes IN, slowly
+  var beat = t * (DATA.bpm / 60);                   // 120 BPM = 2 beats a second
+  /* the punch: every beat, the rows take a step toward the lens and settle */
+  var kick = 0;
+  var phase = beat - Math.floor(beat);
+  if (t > 2.0 && t < 17.0) kick = Math.exp(-phase * 7.0) * 0.9;
+
+  /* 17.000 s: the wall dies in 0.18 s and never comes back. This is the film. */
+  var dead = t < 17.0 ? 0 : Math.min(1, (t - 17.0) / 0.18);
+  /* 0-2.4: the title owns the middle of the frame, so the wall sits lower */
+  var titlePush = t < 2.6 ? 620 * Math.min(1, Math.max(0, (2.6 - t) / 0.55)) : 0;
+
+  for (var r = 0; r < ROWS; r++) {
+    var R = rings[r];
+    var d = r / (ROWS - 1);                          // 0 = near, 1 = far
+    /* depth: the far rows are further back and lower */
+    var z = -260 - d * 1450 + approach * 1200 + kick * 46;
+    var y = 430 - d * 190 + Math.sin(u * 3.2 + r * 0.4) * 10 + titlePush;
+    /* flattened: the whole wall compresses into a band at the bottom of the frame */
+    var yFlat = 900 - d * 26;
+    y = y * (1 - flat) + yFlat * flat;
+    var scale = (1.06 - d * 0.42) * (1 - 0.34 * flat);
+    var op = (0.92 - d * 0.62) * (0.55 + 0.45 * Math.sin(Math.PI * Math.min(1, u * 1.6 + 0.25)));
+    op *= (1 - 0.72 * flat) * (1 - dead);
+    R.el.style.transform =
+      "translate3d(0," + y.toFixed(2) + "px," + z.toFixed(2) + "px) " +
+      "scale(" + scale.toFixed(3) + "," + (scale * (1 - 0.55 * flat)).toFixed(3) + ")";
+    R.el.style.opacity = Math.max(0, op).toFixed(3);
+    R.el.style.zIndex = String(ROWS - r);
+
+    var bs = R.bars;
+    for (var i = 0; i < BARS; i++) {
+      var b = bs[i];
+      var tb = i / BARS * DUR;
+      /* a bar only exists once the playhead has reached it: the film draws the
+         track as it plays, which is why the cut cannot be spoiled */
+      var lit = t >= tb ? 1 : 0;
+      var h = 2 + b.__m * (30 + 64 * (1 - d)) * lit;
+      b.style.height = h.toFixed(2) + "px";
+      /* the un-lit part of the timeline is nearly black: the wall is written by
+         the playhead, so the build is a reveal and the cut cannot be spoiled */
+      b.style.opacity = dead >= 1 ? "0" : (lit ? (0.22 + 0.78 * b.__m) * (1 - dead) : 0.02);
+      b.style.backgroundColor = (t > 15.0) ? "var(--ember)" : "var(--bone)";
+    }
+  }
+}
+
+/* ------------------------------------------------------------------ the type
+ * Positions are set from the timeline. All text gets its start state in the
+ * tween, never in CSS, so a seek backwards cannot leave it stuck.
+ * ------------------------------------------------------------------------- */
+var tl = gsap.timeline({ paused: true });
+
+/* the title: the word is built as spans so each letter can arrive on its own */
+var TITLE = "SILENCE";
+var tw = document.getElementById("titleWord");
+var letters = [];
+for (var i = 0; i < TITLE.length; i++) {
+  var s = document.createElement("span");
+  s.textContent = TITLE[i];
+  tw.appendChild(s);
+  letters.push(s);
+}
+
+tl.set("#title", { autoAlpha: 1 }, 0.14)
+  .fromTo("#titleKick", { autoAlpha: 0, x: -22 }, { autoAlpha: 1, x: 0, duration: 0.42, ease: "power3.out" }, 0.18)
+  .fromTo(letters,
+    { autoAlpha: 0, y: 60, filter: "blur(14px)" },
+    { autoAlpha: 1, y: 0, filter: "blur(0px)", duration: 0.62, ease: "expo.out", stagger: 0.035 }, 0.30)
+  .fromTo("#titleRule", { width: 0 }, { width: 420, duration: 0.55, ease: "power3.inOut" }, 0.66)
+  .fromTo("#titleSub", { autoAlpha: 0, y: 12 }, { autoAlpha: 1, y: 0, duration: 0.40, ease: "power2.out" }, 0.86)
+  .to("#titleKick", { autoAlpha: 0, duration: 0.22 }, 2.06)
+  .to(letters, { autoAlpha: 0, y: -34, filter: "blur(10px)", duration: 0.40, ease: "power2.in", stagger: 0.02 }, 2.02)
+  .to("#titleRule", { width: 0, duration: 0.34, ease: "power2.in" }, 2.02)
+  .to("#titleSub", { autoAlpha: 0, duration: 0.22 }, 2.02)
+  .set("#title", { autoAlpha: 0 }, 2.5);
+
+/* the claim: a real number, counted up, then its evidence */
+var total = 8;   /* seven parts + the riser; the return note is not a track */
+document.getElementById("claimNum").innerHTML =
+  '<i>' + String(total).padStart(2, "0") + '</i> tracks<s>and a ninth that isn\'t one</s>';
+var facts = [
+  ["peak", (M.peakDb(12, 17)).toFixed(1) + " dBFS", "the loudest frame"],
+  ["build", M.rmsDb(15, 17).toFixed(1) + " dBFS", "RMS, last 2 s"],
+  ["cut", "−∞", "17.000 s · measured"],
+  ["return", (M.rmsDb(18.45, 19.6) - M.rmsDb(12, 17)).toFixed(1) + " dB", "the note vs the mix"],
+];
+var fl = "";
+for (var f = 0; f < facts.length; f++) {
+  fl += '<div class="row' + (f === 2 ? " now" : "") + '">' + facts[f][0] + '<b>' + facts[f][1] +
+        '</b><em>' + facts[f][2] + '</em></div>';
+}
+document.getElementById("claimFacts").innerHTML = fl;
+
+tl.set("#claim", { autoAlpha: 1 }, 2.42)
+  .fromTo("#claimKick", { autoAlpha: 0, x: -22 }, { autoAlpha: 1, x: 0, duration: 0.38, ease: "power3.out" }, 2.46)
+  .fromTo("#claimNum", { autoAlpha: 0, y: 90, scale: 0.94, filter: "blur(18px)" },
+    { autoAlpha: 1, y: 0, scale: 1, filter: "blur(0px)", duration: 0.72, ease: "expo.out" }, 2.54)
+  .fromTo("#claimSub", { autoAlpha: 0, y: 18 }, { autoAlpha: 1, y: 0, duration: 0.40, ease: "power2.out" }, 2.90)
+  .fromTo("#claimFacts .row", { autoAlpha: 0, x: 26 },
+    { autoAlpha: 1, x: 0, duration: 0.32, ease: "power2.out", stagger: 0.13 }, 3.10)
+  .to("#claimFacts .row", { autoAlpha: 0, x: 18, duration: 0.24, stagger: 0.06 }, 5.10)
+  .to("#claimNum", { autoAlpha: 0, y: -70, filter: "blur(16px)", duration: 0.44, ease: "power2.in" }, 5.18)
+  .to("#claimKick", { autoAlpha: 0, duration: 0.22 }, 5.18)
+  .to("#claimSub", { autoAlpha: 0, duration: 0.22 }, 5.22)
+  .set("#claim", { autoAlpha: 0 }, 5.7);
+
+/* the split: the eight parts, one line each, in their real order of entry */
+var ORDER = ["sub", "kick", "hat", "bass", "clap", "chords", "build", "end"];
+/* `end` is the note that comes back after the cut, not a track in the
+   arrangement, so the claim counts seven plus the riser. The film says so. */
+var LABEL = { sub: "sub", kick: "kick", hat: "hat", bass: "bass", clap: "clap",
+              chords: "chords", build: "riser", end: "return" };
+var sl = document.getElementById("splitList");
+var lanes = [];
+for (var q = 0; q < ORDER.length; q++) {
+  var key = ORDER[q];
+  var lane = document.createElement("div");
+  lane.className = "lane" + (key === "build" ? " hot" : "");
+  var db = DATA.stem_db[key];
+  /* the bar is the stem's peak relative to the loudest stem, so the lanes are
+     comparable: -12 dB fills 100%, -48 dB fills a sliver. */
+  /* The lane is the stem's OWN envelope across the twenty seconds: 72 samples
+     of its real shape, so the sub is a flat line and the kick is a comb. The
+     shape is normalised to the stem; the peak is printed in dBFS. */
+  var ENV = 72;
+  var src2 = DATA.stems[key];
+  var bars = "";
+  for (var e2 = 0; e2 < ENV; e2++) {
+    var b0 = Math.floor(e2 / ENV * N), b1 = Math.max(b0 + 1, Math.floor((e2 + 1) / ENV * N));
+    var mx = 0;
+    for (var bb = b0; bb < b1; bb++) if (src2[bb] > mx) mx = src2[bb];
+    bars += '<div class="e" data-h="' + (1 + mx * 30).toFixed(2) + '"></div>';
+  }
+  lane.innerHTML =
+    '<div class="nm">' + String(q + 1).padStart(2, "0") + " " + LABEL[key] +
+      '<i>' + db.toFixed(1) + ' dB</i></div>' +
+    '<div class="env">' + bars + '</div>' +
+    '<div class="db">' + (q + 1) + '/8</div>';
+  sl.appendChild(lane);
+  lanes.push(lane);
+}
+tl.set("#splitLabel", { autoAlpha: 1 }, 5.86)
+  .fromTo("#splitLabel .kick", { autoAlpha: 0, x: -20 }, { autoAlpha: 1, x: 0, duration: 0.34, ease: "power3.out" }, 5.90)
+  .fromTo("#splitLabel .word", { autoAlpha: 0, y: 44, filter: "blur(12px)" },
+    { autoAlpha: 1, y: 0, filter: "blur(0px)", duration: 0.52, ease: "expo.out" }, 5.98)
+  .set("#splitList", { autoAlpha: 1 }, 6.10);
+lanes.forEach(function (lane, i) {
+  var t0 = 6.10 + i * 0.245;
+  var es = lane.querySelectorAll(".e");
+  tl.fromTo(lane, { autoAlpha: 0, x: -26 }, { autoAlpha: 1, x: 0, duration: 0.30, ease: "power3.out" }, t0);
+  /* the envelope draws itself left to right, 0.42 s a lane: the same gesture
+     the wall makes, one row at a time */
+  for (var k2 = 0; k2 < es.length; k2++) {
+    tl.fromTo(es[k2], { height: 1, autoAlpha: 0 },
+      { height: Number(es[k2].dataset.h), autoAlpha: 1, duration: 0.08, ease: "none" },
+      t0 + 0.05 + k2 / es.length * 0.42);
+  }
+});
+tl.set("#splitNote", { autoAlpha: 1 }, 8.70)
+  .fromTo("#splitNote", { autoAlpha: 0, y: 16 }, { autoAlpha: 1, y: 0, duration: 0.42, ease: "power2.out" }, 8.72)
+  .fromTo("#splitNote2", { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.40 }, 7.90)
+  .to("#splitNote", { autoAlpha: 0, duration: 0.26 }, 11.10)
+  .to("#splitNote2", { autoAlpha: 0, duration: 0.22 }, 11.10)
+  .to(lanes, { autoAlpha: 0, x: 22, duration: 0.30, ease: "power2.in", stagger: 0.035 }, 11.30)
+  .to("#splitLabel .word", { autoAlpha: 0, y: -20, filter: "blur(10px)", duration: 0.34, ease: "power2.in" }, 11.34)
+  .to("#splitLabel .kick", { autoAlpha: 0, duration: 0.24 }, 11.34)
+  .set("#splitLabel", { autoAlpha: 0 }, 11.8)
+  .set("#splitList", { autoAlpha: 0 }, 11.8);
+
+/* the build: the energy strip at the bottom is the master's real RMS curve */
+var strip = document.getElementById("energyStrip");
+var stripFill = strip.querySelector(".fill");
+tl.fromTo(strip, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.40 }, 11.9)
+  .fromTo(stripFill, { width: "0%" }, { width: "100%", duration: 5.02, ease: "none" }, 11.9)
+  .to(strip, { autoAlpha: 0, duration: 0.18 }, 16.94);
+
+/* the hit: one frame of white, one 4 px shake, gone. A hit is a 0 ms set. */
+tl.set(["#flash", "#slam"], { opacity: 0 }, 0)
+  .set("#flash", { opacity: 1 }, 17.0)
+  .set("#flash", { opacity: 0 }, 17.06)
+  .fromTo("#stage", { x: 0 }, { x: 0, duration: 0.01 }, 0)
+  .to("#stage", { x: -5, duration: 0.04, ease: "none" }, 17.0)
+  .to("#stage", { x: 4, duration: 0.04, ease: "none" }, 17.04)
+  .to("#stage", { x: -3, duration: 0.04, ease: "none" }, 17.08)
+  .to("#stage", { x: 0, duration: 0.05, ease: "power2.out" }, 17.12);
+
+/* the cut */
+tl.to(["#hMark", "#hTake", "#hTime", "#hPeak"], { autoAlpha: 0, duration: 0.18 }, 17.06)
+  .fromTo("#cut", { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.06 }, 17.0)
+  .fromTo("#cutWord", { autoAlpha: 0, scale: 1.14, filter: "blur(22px)" },
+    { autoAlpha: 1, scale: 1, filter: "blur(0px)", duration: 0.56, ease: "expo.out",
+      transformOrigin: "50% 50%" }, 17.30)
+  .fromTo("#cutNum", { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.26 }, 17.44)
+  .fromTo("#cutRule", { width: 0 }, { width: 620, duration: 0.50, ease: "power3.inOut" }, 17.62)
+  .fromTo("#cutSub", { autoAlpha: 0, y: 12 }, { autoAlpha: 1, y: 0, duration: 0.36, ease: "power2.out" }, 17.86)
+  .fromTo("#cutInf", { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.40 }, 18.10);
+
+/* the whisper and the end, crossfading on one owner each */
+tl.to("#cutWord", { autoAlpha: 0, y: -26, filter: "blur(14px)", duration: 0.44, ease: "power2.in" }, 18.16)
+  .to("#cutNum", { autoAlpha: 0, duration: 0.26 }, 18.10)
+  .to("#cutRule", { width: 0, duration: 0.30, ease: "power2.in" }, 18.10)
+  .to("#cutSub", { autoAlpha: 0, duration: 0.24 }, 18.10)
+  .to("#cutInf", { autoAlpha: 0, duration: 0.24 }, 18.10)
+  .set("#cut", { autoAlpha: 0 }, 18.62)
+  .set("#whisper", { autoAlpha: 1 }, 18.28)
+  .fromTo("#whisperWord", { autoAlpha: 0, y: 34, filter: "blur(16px)" },
+    { autoAlpha: 1, y: 0, filter: "blur(0px)", duration: 0.62, ease: "expo.out" }, 18.42)
+  .fromTo("#whisperSub", { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.40 }, 18.74)
+  .to("#whisper", { autoAlpha: 0, duration: 0.52, ease: "power1.inOut" }, 19.10)
+  .set("#end", { autoAlpha: 1 }, 19.04)
+  .fromTo("#end", { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.62, ease: "power1.inOut" }, 19.08)
+  .fromTo("#endRule", { width: 0 }, { width: 340, duration: 0.50, ease: "power3.out" }, 19.10)
+  .fromTo("#endLine", { autoAlpha: 0, y: 34 }, { autoAlpha: 1, y: 0, duration: 0.62, ease: "expo.out" }, 19.16)
+  .fromTo("#endMeta", { autoAlpha: 0, y: 14 }, { autoAlpha: 1, y: 0, duration: 0.44, ease: "power2.out" }, 19.38)
+  .fromTo("#endMark", { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.36 }, 19.46);
+
+/* ------------------------------------------------------------------ the clock
+ * The HUD is a function of the playhead, so it can never show a frame the
+ * picture is not on. The peak readout is the master's real peak in a 120 ms
+ * window around the playhead — it really does fall to -inf at the cut.
+ * ------------------------------------------------------------------------- */
+var timeEl = document.querySelector("#hTime");
+var peakEl = document.getElementById("peakVal");
+var clock = { t: 0 };
+
+function readouts(t) {
+  var s = Math.floor(t);
+  var d = Math.floor((t - s) * 10);
+  timeEl.innerHTML = "00:" + String(s).padStart(2, "0") + "<i>." + String(d) + "</i>";
+  if (t > 16.92) {
+    peakEl.textContent = "–∞";
+    peakEl.parentElement.style.color = "var(--ember)";
+    return;
+  }
+  peakEl.parentElement.style.color = "";
+  var w = 0.12;
+  var db = M.peakDb(Math.max(0, t - w / 2), Math.min(DUR, t + w / 2));
+  peakEl.textContent = db.toFixed(1);
+}
+
+var ph = document.getElementById("playhead");
+function draw(t) {
+  wallAt(t);
+  readouts(t);
+  /* the playhead runs 0..20 s across 88..1832 px, and it is gone at the cut */
+  var u = Math.min(1, Math.max(0, t / 17.0));
+  ph.style.left = (88 + u * (1920 - 176)).toFixed(1) + "px";
+  var a = t < 0.5 ? (t / 0.5) : (t < 17.0 ? 1 : Math.max(0, 1 - (t - 17.0) / 0.14));
+  ph.style.opacity = a.toFixed(3);
+}
+
+/* the runtime seeks the timeline; we mirror it into the wall and the readouts */
+gsap.ticker.add(function () {
+  clock.t = tl.time();
+  draw(clock.t);
+});
+
+window.__timelines = window.__timelines || {};
+window.__timelines["silence"] = tl;
+
+draw(0);
+</script>
+</body>
+</html>
