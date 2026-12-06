@@ -200,3 +200,60 @@ motion blur         15 movers · 0 failed frames · 7 video surfaces
   compare against.
 - **A voice.** 30 s of product film carries no narration here; the type does
   the talking. That is a defensible choice for this piece, not a universal one.
+
+---
+
+# Pass 3 — v3, "the film is inside the tool"
+
+v2 was clean and dead. The audit of the v2 frames found the actual reasons, and
+they were not taste:
+
+1. **Nine seconds of a thirty-second film did nothing.** 22.4–30.0 was one
+   static ember field; 20.7–22.4 was a card that arrived and stopped. The
+   payoff — the part that has to feel like an event — was the emptiest section.
+2. **The score explained the film instead of designing it.** `sound.md` §4
+   bans synthesised tones; v2 was built almost entirely from oscillators. A
+   chime on every cut tells the viewer what to think. v3 takes every event from
+   real recordings (`assets/sfx/`, Pixabay, credited) and keeps synthesis to
+   the harmony.
+3. **No camera.** v2 had x/scale tweens. A camera has mass: it keeps moving
+   when the input stops and has to spend the speed it stored. v3 writes moves
+   with a fast part and a long settle and never cuts on a full reverse.
+4. **A lower third sat under the footage.** `#A` painted over `#B`, so the
+   hero's own type was buried for three seconds. The layering is now explicit
+   and ordered: app 6, wall 7, label 8, card 9.
+
+## Three renderer findings worth more than the film
+
+**(a) A `<video>` whose `data-duration` is longer than its source goes black.**
+p1 is 3.5 s; a 4.24 s clip of it rendered nothing. Every clip is now clamped to
+the length of the file it points at.
+
+**(b) Late discovery freezes decoding.** The capture path extracts video frames
+per take. A clip that becomes *active* mid-film (a clip starting at 4.15, or a
+transform running while a new `<video>` is discovered) makes the harness pin
+every earlier clip to its last extracted frame — 36 black frames, all of them
+after 4.2 s. The fix is structural: **every screen exists from frame 0 and the
+film hands off by opacity only.** A film can cut as hard as it likes; the DOM
+must not.
+
+**(c) Counter numbers cannot be tweened during a seek.** GSAP suppresses
+`onUpdate` while a paused timeline is seeked, which is exactly how the frame
+renderer works, so a proxy tween sat at `000` for a whole build. The counter is
+now derived from `tl.time()` every ticker frame — a pure function of the
+playhead, so it cannot drift from the picture.
+
+## What the new film does
+
+- **0.0** the camera is inside the Studio's preview, on a cut already playing;
+  `002 CUTS` in the corner. No logo, no title, no "Introducing".
+- **1.6** the pull-back reveals the machine: timeline, inspector, the lot.
+- **4.2** the dead button. Two clicks on the Studio's own Play. Nothing moves.
+- **8.4** the timeline strip **scrolls** under the camera at 3 px of rail to 1
+  px of frame, and the counter runs with it.
+- **21.2** the score stops dead. 1.1 s of nothing, under a counter that reads
+  `100`.
+- **22.2** the master hit — the loudest in the film, 3.9 dB over the bed — and
+  four of the film's own screens arrive past the lens.
+- **25.7** the card, with a camera: a tilt that settles, a parallax floor, the
+  mark landing with weight, one last breath.
